@@ -20,12 +20,26 @@ function optionalEnv(name: string): string | undefined {
   return value || undefined;
 }
 
+// CLIENT_URL may hold a comma-separated list of origins (e.g. local dev over
+// localhost and over the LAN IP when testing from a phone).
+function requireOrigins(name: string): string[] {
+  const raw = requireEnv(name);
+  const origins = raw
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  if (origins.length === 0) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return origins;
+}
+
 export const env = {
   databaseUrl: requireEnv("DATABASE_URL"),
   // Neon exposes a direct (non-pooled) URL for migrations and admin tasks.
   databaseUrlUnpooled: process.env.DATABASE_URL_UNPOOLED?.trim() || undefined,
   port: requirePort("PORT"),
-  clientUrl: requireEnv("CLIENT_URL"),
+  clientUrls: requireOrigins("CLIENT_URL"),
   // Optional: photo uploads fail with CLOUDINARY_NOT_CONFIGURED until set.
   cloudinary: {
     cloudName: optionalEnv("CLOUDINARY_CLOUD_NAME"),
