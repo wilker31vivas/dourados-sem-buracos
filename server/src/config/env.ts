@@ -15,10 +15,23 @@ function requirePort(name: string): number {
   return port;
 }
 
+function optionalEnv(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value || undefined;
+}
+
 export const env = {
   databaseUrl: requireEnv("DATABASE_URL"),
   // Neon exposes a direct (non-pooled) URL for migrations and admin tasks.
   databaseUrlUnpooled: process.env.DATABASE_URL_UNPOOLED?.trim() || undefined,
   port: requirePort("PORT"),
   clientUrl: requireEnv("CLIENT_URL"),
+  // Optional: photo uploads fail with CLOUDINARY_NOT_CONFIGURED until set.
+  cloudinary: {
+    cloudName: optionalEnv("CLOUDINARY_CLOUD_NAME"),
+    apiKey: optionalEnv("CLOUDINARY_API_KEY"),
+    apiSecret: optionalEnv("CLOUDINARY_API_SECRET"),
+  },
+  // Optional: report creation fails with TURNSTILE_NOT_CONFIGURED until set.
+  turnstileSecretKey: optionalEnv("TURNSTILE_SECRET_KEY"),
 };

@@ -9,20 +9,29 @@
     "dev": "node --env-file=.env --env-file=../.env.local --import tsx --watch src/server.ts",
     "start": "node --env-file=.env --env-file=../.env.local dist/server.js",
     "build": "tsc",
-    "migrate": "node --env-file=.env --env-file=../.env.local --import tsx src/db/migrate.ts"
+    "migrate": "node --env-file=.env --env-file=../.env.local --import tsx src/db/migrate.ts",
+    "test": "vitest run"
   },
   "dependencies": {
+    "cloudinary": "^2.11.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.1.0",
-    "pg": "^8.16.0"
+    "multer": "^2.5.0",
+    "pg": "^8.16.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.23",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.15.21",
     "@types/pg": "^8.15.2",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.20.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }

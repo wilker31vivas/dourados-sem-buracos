@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import ReportCreatePage from "./pages/ReportCreatePage.tsx";
 import { getHealth } from "./services/health.ts";
 
 type ApiState =
@@ -6,7 +8,7 @@ type ApiState =
   | { kind: "ok"; postgis: string }
   | { kind: "error"; message: string };
 
-export default function App() {
+function HomePage() {
   const [state, setState] = useState<ApiState>({ kind: "loading" });
 
   useEffect(() => {
@@ -45,6 +47,23 @@ export default function App() {
         {state.kind === "ok" && `API disponível. PostGIS ${state.postgis}.`}
         {state.kind === "error" && state.message}
       </p>
+      <Link
+        to="/reportar"
+        className="mt-8 inline-block rounded-lg bg-neutral-900 px-4 py-4 text-center font-semibold text-white"
+      >
+        🕳️ Reportar um buraco
+      </Link>
     </main>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/reportar" element={<ReportCreatePage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
