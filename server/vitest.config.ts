@@ -11,6 +11,7 @@ export default defineConfig({
         process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/ruas",
       PORT: process.env.PORT ?? "3000",
       CLIENT_URL: process.env.CLIENT_URL ?? "http://localhost:5173",
+      SESSION_SECRET: process.env.SESSION_SECRET ?? "test-session-secret",
     },
   },
 });

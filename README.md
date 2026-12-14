@@ -168,6 +168,7 @@ Los días abiertos se calculan como `COALESCE(resolved_at, now()) - approved_at`
 | Método | Ruta | Descripción |
 |---|---|---|
 | `POST` | `/api/admin/login` / `/api/admin/logout` | Autenticación. |
+| `GET` | `/api/admin/me` | Devuelve el admin de la sesión vigente (la usa el frontend para saber si hay login). |
 | `GET` | `/api/admin/reports?status=pending` | Cola de moderación. |
 | `GET` | `/api/admin/reports/:id/nearby` | Reportes a menos de X metros (ayuda a detectar duplicados). |
 | `PATCH` | `/api/admin/reports/:id/approve` | `pending → open`. |
@@ -240,10 +241,11 @@ cd server
 Copy-Item .env.example .env   # PowerShell (en bash: cp .env.example .env)
 npm install
 npm run migrate
+npm run seed:admin   # crea el primer admin: pide e-mail y contraseña por consola
 npm run dev
 ```
 
-La API queda en `http://localhost:3000`. El primer admin (`npm run seed:admin`) se creará en la Fase 3, cuando exista el login.
+La API queda en `http://localhost:3000`. El panel de moderación queda en `http://localhost:5173/admin`. `npm run seed:admin` guarda la contraseña con argon2 y se puede volver a ejecutar para rotar la contraseña de ese e-mail.
 
 ### Frontend
 
@@ -276,6 +278,8 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/ruas
 DATABASE_URL_UNPOOLED=
 PORT=3000
 CLIENT_URL=http://localhost:5173
+# Obligatorio: firma la cookie de sesión del admin. Generar un valor con:
+# node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 SESSION_SECRET=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
@@ -288,7 +292,11 @@ Precedencia: `server/.env` se carga primero y `../.env.local` después; si una v
 ### Variables de entorno (client)
 
 ```
-VITE_API_URL=http://localhost:3000
+# Desarrollo: vacío. Vite hace de proxy y deriva /api al backend
+# (ver proxy en client/vite.config.ts), así todo es mismo-origen y la
+# cookie de sesión del admin funciona desde localhost, la IP LAN o un celular.
+# Producción: URL absoluta del API, p. ej. https://api.ejemplo.com
+VITE_API_URL=
 VITE_TURNSTILE_SITE_KEY=
 VITE_MAP_CENTER_LAT=-22.2211
 VITE_MAP_CENTER_LNG=-54.8056
@@ -297,8 +305,10 @@ VITE_MAP_CENTER_LNG=-54.8056
 ### Problemas comunes
 
 - **`Missing required environment variable: DATABASE_URL`**: crea `server/.env` desde `.env.example` y, si usas Neon, ejecuta `neon deploy` para generar `.env.local`.
+- **`Missing required environment variable: SESSION_SECRET`**: genera un valor con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` y pegalo en `SESSION_SECRET=` de `server/.env`.
 - **Warning de SSL de `pg` sobre `sslmode=require`**: es informativo; `pg` lo trata como `verify-full` y la conexión funciona.
 - **CORS**: abre `http://localhost:5173`, no `http://127.0.0.1:5173`, porque `CLIENT_URL` está configurado con `localhost`.
+- **El panel de admin entra y te devuelve al login**: la cookie de sesión es `SameSite=Lax` y el navegador no la envía si la página y el API están en hosts distintos (p. ej. página en `localhost:5173` y `VITE_API_URL` con la IP LAN). En desarrollo dejá `VITE_API_URL=` vacío: el proxy de Vite hace que todo sea mismo-origen. Verificá con `curl http://localhost:5173/api/health` (debe responder la API a través de Vite).
 - **Primera consulta lenta en Neon**: en el plan Free el compute escala a cero; la primera conexión puede tardar unos segundos.
 
 ---
@@ -307,7 +317,7 @@ VITE_MAP_CENTER_LNG=-54.8056
 
 - [x] **Fase 1 — Base:** setup del monorepo, migraciones, PostGIS, healthcheck y conexión a Neon.
 - [x] **Fase 2 — Crear reporte:** formulario con mapa + subida de fotos + validación.
-- [ ] **Fase 3 — Moderación:** login admin + cola de pendientes + aprobar/rechazar/duplicado.
+- [x] **Fase 3 — Moderación:** login admin + cola de pendientes + aprobar/rechazar/duplicado.
 - [ ] **Fase 4 — Vista pública:** mapa, lista con filtros, detalle con contador de días.
 - [ ] **Fase 5 — Solución:** sugerencias de "ya lo arreglaron" + marcar como solucionado.
 - [ ] **Fase 6 — Producción:** deploy, dominio, política de privacidad, tests básicos.

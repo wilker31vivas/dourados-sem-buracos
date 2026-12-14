@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute.tsx";
+import AdminLoginPage from "./pages/AdminLoginPage.tsx";
+import AdminQueuePage from "./pages/AdminQueuePage.tsx";
 import ReportCreatePage from "./pages/ReportCreatePage.tsx";
 import { getHealth } from "./services/health.ts";
 
@@ -13,7 +16,9 @@ function HomePage() {
 
   useEffect(() => {
     const apiUrl = import.meta.env.VITE_API_URL;
-    if (!apiUrl) {
+    // Empty string means same-origin: Vite's dev proxy forwards /api to the
+    // backend (see vite.config.ts). Only a missing variable is a config error.
+    if (apiUrl === undefined) {
       setState({ kind: "error", message: "A URL da API não está configurada." });
       return;
     }
@@ -63,6 +68,15 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/reportar" element={<ReportCreatePage />} />
+        <Route path="/admin" element={<AdminLoginPage />} />
+        <Route
+          path="/admin/painel"
+          element={
+            <ProtectedRoute>
+              <AdminQueuePage />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

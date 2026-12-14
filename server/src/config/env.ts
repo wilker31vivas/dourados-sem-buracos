@@ -48,4 +48,11 @@ export const env = {
   },
   // Optional: report creation fails with TURNSTILE_NOT_CONFIGURED until set.
   turnstileSecretKey: optionalEnv("TURNSTILE_SECRET_KEY"),
+  // Signs the admin session cookie (phase 3). Required so a missing/empty
+  // value fails at boot instead of silently generating weak sessions.
+  sessionSecret: requireEnv("SESSION_SECRET"),
+  // Cookie `secure` only works over https; local dev runs on plain http.
+  isProduction: process.env.NODE_ENV === "production",
+  // Tests use an in-memory session store so the suite stays database-free.
+  isTest: process.env.NODE_ENV === "test",
 };
