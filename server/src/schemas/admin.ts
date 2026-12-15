@@ -44,5 +44,19 @@ export const adminReportsQuerySchema = z.object({
 
 export type AdminReportsQuery = z.infer<typeof adminReportsQuerySchema>;
 
+// GET /api/admin/resolution-suggestions?status=…
+export const adminSuggestionsQuerySchema = z.object({
+  status: z.enum(["pending", "accepted", "dismissed"]).default("pending"),
+});
+
+export type AdminSuggestionsQuery = z.infer<typeof adminSuggestionsQuerySchema>;
+
+// PATCH /api/admin/resolution-suggestions/:id/accept | /dismiss
+export const suggestionIdParamsSchema = z.object({
+  id: z.uuid({ error: "ID de sugestão inválido." }),
+});
+
+export type SuggestionIdParams = z.infer<typeof suggestionIdParamsSchema>;
+
 // reportIdParamsSchema moved to ./report.ts: the public detail endpoint and
 // the admin routes validate the same :id param.

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge, formatOpenDays } from "../components/public/Badges.tsx";
 import { ReportMap } from "../components/public/ReportMap.tsx";
+import { SuggestionForm } from "../components/public/SuggestionForm.tsx";
 import { ApiError, getPublicReport, type PublicReport } from "../services/reports.ts";
 
 type DetailState =
@@ -165,6 +166,9 @@ export default function ReportDetailPage() {
           </div>
         )}
       </dl>
+
+      {/* Only open reports take suggestions: a resolved one is already closed. */}
+      {report.status === "open" && <SuggestionForm reportId={report.id} />}
 
       <div className="mt-4">
         <h2 className="text-sm font-semibold text-neutral-900">Localização</h2>

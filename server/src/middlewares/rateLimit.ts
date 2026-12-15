@@ -23,6 +23,18 @@ export const createReportLimiter = rateLimit({
   message,
 });
 
+// Anti-spam for resolution suggestions ("acho que já consertaram"): looser
+// than report creation (one report vs. many suggestions per report) but still
+// capped per IP. Turnstile is only required by report creation, per README.
+export const suggestionLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  skip: isTest,
+  message,
+});
+
 // Reused by the admin login in phase 3.
 export const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes

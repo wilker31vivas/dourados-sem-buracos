@@ -27,6 +27,13 @@ export type CreateReportPayload = {
 
 export type CreatedReport = { id: string };
 
+export type CreateSuggestionPayload = {
+  comment?: string;
+  photo?: File;
+};
+
+export type CreatedSuggestion = { id: string };
+
 export type Severity = "low" | "medium" | "high";
 export type PublicReportStatus = "open" | "resolved";
 
@@ -105,6 +112,26 @@ export async function getPublicReport(id: string): Promise<PublicReport> {
   return report;
 }
 
+// Shared POST helper for multipart endpoints: parses the standard error
+// envelope and rethrows it as ApiError, like the GET helper above.
+async function postFormData<T>(path: string, formData: FormData, fallback: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    body: formData,
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+    throw new ApiError(
+      body?.error.code ?? "UNKNOWN_ERROR",
+      body?.error.message ?? fallback,
+    );
+  }
+
+  return (await response.json()) as T;
+}
+
 // Sends the report as multipart/form-data. The backend is the source of truth
 // for validation; on failure we surface its pt-BR message.
 export async function createReport(payload: CreateReportPayload): Promise<CreatedReport> {
@@ -122,19 +149,30 @@ export async function createReport(payload: CreateReportPayload): Promise<Create
     formData.append("photos", photo);
   }
 
-  const response = await fetch(`${API_URL}/api/reports`, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
+  return postFormData<CreatedReport>(
+    "/api/reports",
+    formData,
+    "Não foi possível enviar o reporte. Tente novamente.",
+  );
+}
 
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
-    throw new ApiError(
-      body?.error.code ?? "UNKNOWN_ERROR",
-      body?.error.message ?? "Não foi possível enviar o reporte. Tente novamente.",
-    );
+// "Acho que já consertaram": comment and/or one optional photo (already
+// compressed and re-encoded by the form, so EXIF is gone before upload).
+export async function createResolutionSuggestion(
+  reportId: string,
+  payload: CreateSuggestionPayload,
+): Promise<CreatedSuggestion> {
+  const formData = new FormData();
+  if (payload.comment) {
+    formData.append("comment", payload.comment);
+  }
+  if (payload.photo) {
+    formData.append("photo", payload.photo);
   }
 
-  return (await response.json()) as CreatedReport;
+  return postFormData<CreatedSuggestion>(
+    `/api/reports/${encodeURIComponent(reportId)}/resolution-suggestions`,
+    formData,
+    "Não foi possível enviar a sugestão. Tente novamente.",
+  );
 }

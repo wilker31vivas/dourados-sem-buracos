@@ -9,15 +9,23 @@ import {
   meHandler,
   nearbyReportsHandler,
   rejectReportHandler,
+  resolveReportHandler,
 } from "../controllers/adminController.js";
+import {
+  acceptSuggestionHandler,
+  dismissSuggestionHandler,
+  listSuggestionsHandler,
+} from "../controllers/resolutionSuggestionController.js";
 import { loginLimiter } from "../middlewares/rateLimit.js";
 import { requireAuth } from "../middlewares/requireAuth.js";
 import { validate } from "../middlewares/validate.js";
 import {
   adminReportsQuerySchema,
+  adminSuggestionsQuerySchema,
   duplicateReportSchema,
   loginSchema,
   rejectReportSchema,
+  suggestionIdParamsSchema,
 } from "../schemas/admin.js";
 import { reportIdParamsSchema } from "../schemas/report.js";
 
@@ -75,4 +83,33 @@ adminRouter.patch(
   validate("params", reportIdParamsSchema),
   validate("body", duplicateReportSchema),
   duplicateReportHandler,
+);
+
+// open → resolved (manual resolution, without a suggestion).
+adminRouter.patch(
+  "/admin/reports/:id/resolve",
+  requireAuth,
+  validate("params", reportIdParamsSchema),
+  resolveReportHandler,
+);
+
+adminRouter.get(
+  "/admin/resolution-suggestions",
+  requireAuth,
+  validate("query", adminSuggestionsQuerySchema),
+  listSuggestionsHandler,
+);
+
+adminRouter.patch(
+  "/admin/resolution-suggestions/:id/accept",
+  requireAuth,
+  validate("params", suggestionIdParamsSchema),
+  acceptSuggestionHandler,
+);
+
+adminRouter.patch(
+  "/admin/resolution-suggestions/:id/dismiss",
+  requireAuth,
+  validate("params", suggestionIdParamsSchema),
+  dismissSuggestionHandler,
 );

@@ -4,11 +4,13 @@ import {
   getReportDetailHandler,
   listReportsHandler,
 } from "../controllers/reportController.js";
-import { createReportLimiter } from "../middlewares/rateLimit.js";
-import { uploadPhotos } from "../middlewares/upload.js";
+import { createSuggestionHandler } from "../controllers/resolutionSuggestionController.js";
+import { createReportLimiter, suggestionLimiter } from "../middlewares/rateLimit.js";
+import { uploadPhotos, uploadSuggestionPhoto } from "../middlewares/upload.js";
 import { validate } from "../middlewares/validate.js";
 import {
   createReportSchema,
+  createSuggestionSchema,
   listReportsQuerySchema,
   reportIdParamsSchema,
 } from "../schemas/report.js";
@@ -29,4 +31,16 @@ reportsRouter.post(
   uploadPhotos,
   validate("body", createReportSchema),
   createReportHandler,
+);
+
+// "Acho que já consertaram": rate limited and captcha-free (README only
+// requires Turnstile for report creation). The photo is optional, so multer
+// must run before Zod sees the body.
+reportsRouter.post(
+  "/reports/:id/resolution-suggestions",
+  suggestionLimiter,
+  uploadSuggestionPhoto,
+  validate("params", reportIdParamsSchema),
+  validate("body", createSuggestionSchema),
+  createSuggestionHandler,
 );

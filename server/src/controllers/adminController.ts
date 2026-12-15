@@ -20,6 +20,7 @@ import {
   listModerationReports,
   markDuplicateReport,
   rejectReport,
+  resolveReport,
 } from "../services/adminService.js";
 
 // promisified session helpers
@@ -167,6 +168,20 @@ export async function duplicateReportHandler(
     const { id } = req.params as ReportIdParams;
     const { duplicate_of } = req.body as DuplicateReportInput;
     await markDuplicateReport(id, duplicate_of);
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function resolveReportHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { id } = req.params as ReportIdParams;
+    await resolveReport(id);
     res.status(200).json({ ok: true });
   } catch (error) {
     next(error);

@@ -4,7 +4,7 @@ Plataforma cívica donde los vecinos de Dourados (MS) reportan baches, huecos y 
 
 > Nombre provisorio. La interfaz pública está en **portugués (pt-BR)**; el código, los commits y la documentación técnica pueden estar en inglés o español.
 >
-> **Estado actual:** Fase 4 completada (vista pública: mapa con reportes aprobados, lista con filtros y detalle con contador de días abierto). El resto del MVP está en el roadmap.
+> **Estado actual:** Fase 5 completada (sugerencias de "ya lo arreglaron" con foto opcional, cola de sugerencias y cierre de reportes en el panel admin). El resto del MVP está en el roadmap.
 
 ---
 
@@ -176,6 +176,8 @@ Los días abiertos se calculan como `COALESCE(resolved_at, now()) - approved_at`
 | `PATCH` | `/api/admin/reports/:id/duplicate` | Con `duplicate_of`. |
 | `PATCH` | `/api/admin/reports/:id/resolve` | `open → resolved`. |
 | `GET` | `/api/admin/resolution-suggestions` | Sugerencias pendientes. |
+| `PATCH` | `/api/admin/resolution-suggestions/:id/accept` | Acepta la sugerencia y marca el reporte como `resolved` (una sola transacción). |
+| `PATCH` | `/api/admin/resolution-suggestions/:id/dismiss` | Descarta la sugerencia. |
 
 ---
 
@@ -319,7 +321,7 @@ VITE_MAP_CENTER_LNG=-54.8056
 - [x] **Fase 2 — Crear reporte:** formulario con mapa + subida de fotos + validación.
 - [x] **Fase 3 — Moderación:** login admin + cola de pendientes + aprobar/rechazar/duplicado.
 - [x] **Fase 4 — Vista pública:** mapa, lista con filtros, detalle con contador de días.
-- [ ] **Fase 5 — Solución:** sugerencias de "ya lo arreglaron" + marcar como solucionado.
+- [x] **Fase 5 — Solución:** sugerencias de "ya lo arreglaron" + marcar como solucionado.
 - [ ] **Fase 6 — Producción:** deploy, dominio, política de privacidad, tests básicos.
 - [ ] **Fase 7 — Impacto:** estadísticas por barrio y exportar PDF.
 

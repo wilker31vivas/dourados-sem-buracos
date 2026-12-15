@@ -5,8 +5,9 @@ export const MAX_PHOTOS = 3;
 
 // Compresses and re-encodes the photo on a canvas before upload: smaller
 // payloads for street users on mobile data, and the re-encode drops EXIF
-// metadata (GPS, device info) as a side effect.
-async function compressPhoto(file: File): Promise<File> {
+// metadata (GPS, device info) as a side effect. Exported for the resolution
+// suggestion form, which uploads a single photo.
+export async function compressPhoto(file: File): Promise<File> {
   return imageCompression(file, {
     maxSizeMB: 1.5,
     maxWidthOrHeight: 1920,

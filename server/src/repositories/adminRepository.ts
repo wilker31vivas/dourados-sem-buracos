@@ -152,6 +152,21 @@ export async function findApprovedNearby(
   return result.rows;
 }
 
+// Same guarded-update idea for the resolution step: only an open report can be
+// resolved, so two simultaneous clicks resolve it once and resolved_at is set
+// a single time. Returns false when the row is missing or not open.
+export async function markReportResolved(id: string): Promise<boolean> {
+  const result = await pool.query(
+    `UPDATE reports
+        SET status = 'resolved',
+            resolved_at = now()
+      WHERE id = $1 AND status = 'open'
+      RETURNING id`,
+    [id],
+  );
+  return (result.rowCount ?? 0) > 0;
+}
+
 export type StatusUpdate = {
   status: "open" | "rejected" | "duplicate";
   rejectionReason?: string;

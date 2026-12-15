@@ -24,29 +24,39 @@ const upload = multer({
   },
 });
 
+// Shared multer error mapping: AppErrors pass through, MulterError codes are
+// translated to pt-BR, anything else bubbles to the central error handler.
+function handleMulterError(error: unknown, next: NextFunction): void {
+  if (!error) {
+    next();
+    return;
+  }
+  if (error instanceof AppError) {
+    next(error);
+    return;
+  }
+  if (error instanceof multer.MulterError) {
+    const message =
+      error.code === "LIMIT_FILE_SIZE"
+        ? `Cada foto pode ter no máximo ${MAX_PHOTO_BYTES / (1024 * 1024)} MB.`
+        : error.code === "LIMIT_FILE_COUNT"
+          ? `São aceitas no máximo ${MAX_PHOTOS} fotos por reporte.`
+          : "Arquivos de foto inválidos.";
+    next(new AppError(400, "PHOTO_LIMIT_EXCEEDED", message));
+    return;
+  }
+  next(error);
+}
+
 // Wraps multer, converting its errors into pt-BR AppErrors.
 export function uploadPhotos(req: Request, res: Response, next: NextFunction): void {
-  upload.array("photos", MAX_PHOTOS)(req, res, (error: unknown) => {
-    if (!error) {
-      next();
-      return;
-    }
-    if (error instanceof AppError) {
-      next(error);
-      return;
-    }
-    if (error instanceof multer.MulterError) {
-      const message =
-        error.code === "LIMIT_FILE_SIZE"
-          ? `Cada foto pode ter no máximo ${MAX_PHOTO_BYTES / (1024 * 1024)} MB.`
-          : error.code === "LIMIT_FILE_COUNT"
-            ? `São aceitas no máximo ${MAX_PHOTOS} fotos por reporte.`
-            : "Arquivos de foto inválidos.";
-      next(new AppError(400, "PHOTO_LIMIT_EXCEEDED", message));
-      return;
-    }
-    next(error);
-  });
+  upload.array("photos", MAX_PHOTOS)(req, res, (error) => handleMulterError(error, next));
+}
+
+// Single optional photo for a resolution suggestion (field name "photo").
+// Omitting the file is valid: the suggestion may carry only a comment.
+export function uploadSuggestionPhoto(req: Request, res: Response, next: NextFunction): void {
+  upload.single("photo")(req, res, (error) => handleMulterError(error, next));
 }
 
 // The declared mimetype can be spoofed, so we verify the file signature:

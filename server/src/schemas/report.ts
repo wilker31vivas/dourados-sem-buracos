@@ -47,6 +47,20 @@ export const reportIdParamsSchema = z.object({
 
 export type ReportIdParams = z.infer<typeof reportIdParamsSchema>;
 
+// POST /api/reports/:id/resolution-suggestions (multipart). Only the comment
+// is validated here; whether the suggestion has a comment, a photo or both is
+// decided in the service, where the uploaded file is visible.
+export const createSuggestionSchema = z.object({
+  comment: z
+    .string()
+    .trim()
+    .max(500, "O comentário pode ter no máximo 500 caracteres.")
+    .optional()
+    .or(z.literal("")),
+});
+
+export type CreateSuggestionInput = z.infer<typeof createSuggestionSchema>;
+
 export type BBox = { west: number; south: number; east: number; north: number };
 
 // bbox arrives as "west,south,east,north" (Leaflet's toBBoxString order).

@@ -126,3 +126,47 @@ export async function markDuplicateReport(id: string, duplicateOf: string): Prom
     body: JSON.stringify({ duplicate_of: duplicateOf }),
   });
 }
+
+export async function resolveReport(id: string): Promise<void> {
+  await request<{ ok: boolean }>(`/api/admin/reports/${id}/resolve`, { method: "PATCH" });
+}
+
+export type SuggestionStatus = "pending" | "accepted" | "dismissed";
+
+// Admin list row: the suggestion plus enough report context to act on it.
+export type ResolutionSuggestion = {
+  id: string;
+  report_id: string;
+  comment: string | null;
+  photo_url: string | null;
+  status: SuggestionStatus;
+  created_at: string;
+  address_text: string;
+  neighborhood: string;
+  severity: Severity;
+  report_status: ReportStatus;
+};
+
+export async function listResolutionSuggestions(
+  status: SuggestionStatus = "pending",
+): Promise<ResolutionSuggestion[]> {
+  const { suggestions } = await request<{ suggestions: ResolutionSuggestion[] }>(
+    `/api/admin/resolution-suggestions?status=${status}`,
+  );
+  return suggestions;
+}
+
+// Accepting resolves the report server-side (one transaction).
+export async function acceptSuggestion(id: string): Promise<void> {
+  await request<{ ok: boolean }>(
+    `/api/admin/resolution-suggestions/${encodeURIComponent(id)}/accept`,
+    { method: "PATCH" },
+  );
+}
+
+export async function dismissSuggestion(id: string): Promise<void> {
+  await request<{ ok: boolean }>(
+    `/api/admin/resolution-suggestions/${encodeURIComponent(id)}/dismiss`,
+    { method: "PATCH" },
+  );
+}

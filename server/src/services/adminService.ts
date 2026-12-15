@@ -7,6 +7,7 @@ import {
   findReportById,
   findReportStatus,
   findReportsByStatus,
+  markReportResolved,
   reportExists,
   updateReportStatusFromPending,
   type NearbyReportRow,
@@ -81,6 +82,26 @@ export async function getNearbyReports(id: string): Promise<AdminNearbyReport[]>
 
 export async function approveReport(id: string): Promise<void> {
   await changeStatusFromPending(id, { status: "open" });
+}
+
+// open → resolved (the resolve endpoint and the suggestion-accept path share
+// the same transition rules: 404 for an unknown report, 409 for any report
+// that is not currently open).
+export async function resolveReport(id: string): Promise<void> {
+  const updated = await markReportResolved(id);
+  if (updated) {
+    return;
+  }
+
+  const current = await findReportStatus(id);
+  if (!current) {
+    throw new AppError(404, "REPORT_NOT_FOUND", "Reporte não encontrado.");
+  }
+  throw new AppError(
+    409,
+    "INVALID_STATUS_TRANSITION",
+    "Este reporte não está aberto.",
+  );
 }
 
 export async function rejectReport(id: string, reason: string): Promise<void> {
