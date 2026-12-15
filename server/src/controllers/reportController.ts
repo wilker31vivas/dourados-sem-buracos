@@ -1,7 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
-import { createReport, type CreateReportResult } from "../services/reportService.js";
+import {
+  createReport,
+  getPublicReport,
+  listPublicReports,
+  type CreateReportResult,
+} from "../services/reportService.js";
 import { listNeighborhoodNames } from "../repositories/neighborhoodRepository.js";
-import type { CreateReportInput } from "../schemas/report.js";
+import type { CreateReportInput, ListReportsQuery, ReportIdParams } from "../schemas/report.js";
 
 export async function createReportHandler(
   req: Request,
@@ -13,6 +18,32 @@ export async function createReportHandler(
     const photos = req.files instanceof Array ? req.files : [];
     const created: CreateReportResult = await createReport({ input, photos });
     res.status(201).json(created);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function listReportsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const query = req.query as unknown as ListReportsQuery;
+    res.status(200).json(await listPublicReports(query));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getReportDetailHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { id } = req.params as ReportIdParams;
+    res.status(200).json({ report: await getPublicReport(id) });
   } catch (error) {
     next(error);
   }

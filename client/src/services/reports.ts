@@ -27,6 +27,84 @@ export type CreateReportPayload = {
 
 export type CreatedReport = { id: string };
 
+export type Severity = "low" | "medium" | "high";
+export type PublicReportStatus = "open" | "resolved";
+
+export type PublicReportFilters = {
+  neighborhood?: string;
+  severity?: Severity;
+  status?: PublicReportStatus;
+  bbox?: string;
+  page?: number;
+  limit?: number;
+};
+
+export type PublicReportPhoto = {
+  url: string;
+};
+
+// Mirrors the backend's public DTO: no reporter_contact, no rejection_reason.
+export type PublicReport = {
+  id: string;
+  address_text: string;
+  neighborhood: string;
+  severity: Severity;
+  status: PublicReportStatus;
+  description: string | null;
+  reporter_name: string | null;
+  created_at: string;
+  approved_at: string | null;
+  resolved_at: string | null;
+  lat: number;
+  lng: number;
+  photos: PublicReportPhoto[];
+  days_open: number | null;
+};
+
+export type PublicReportsPage = {
+  reports: PublicReport[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+};
+
+// Shared GET helper for the public API: parses the standard error envelope
+// and rethrows it as ApiError, like the admin service does.
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`);
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+    throw new ApiError(
+      body?.error.code ?? "UNKNOWN_ERROR",
+      body?.error.message ?? "Não foi possível carregar os reportes. Tente novamente.",
+    );
+  }
+  return (await response.json()) as T;
+}
+
+export async function listPublicReports(
+  filters: PublicReportFilters = {},
+): Promise<PublicReportsPage> {
+  const params = new URLSearchParams();
+  if (filters.neighborhood) params.set("neighborhood", filters.neighborhood);
+  if (filters.severity) params.set("severity", filters.severity);
+  if (filters.status) params.set("status", filters.status);
+  if (filters.bbox) params.set("bbox", filters.bbox);
+  if (filters.page) params.set("page", String(filters.page));
+  if (filters.limit) params.set("limit", String(filters.limit));
+
+  const query = params.toString();
+  return getJson<PublicReportsPage>(`/api/reports${query ? `?${query}` : ""}`);
+}
+
+export async function getPublicReport(id: string): Promise<PublicReport> {
+  const { report } = await getJson<{ report: PublicReport }>(
+    `/api/reports/${encodeURIComponent(id)}`,
+  );
+  return report;
+}
+
 // Sends the report as multipart/form-data. The backend is the source of truth
 // for validation; on failure we surface its pt-BR message.
 export async function createReport(payload: CreateReportPayload): Promise<CreatedReport> {

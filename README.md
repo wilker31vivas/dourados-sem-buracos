@@ -4,7 +4,7 @@ Plataforma cívica donde los vecinos de Dourados (MS) reportan baches, huecos y 
 
 > Nombre provisorio. La interfaz pública está en **portugués (pt-BR)**; el código, los commits y la documentación técnica pueden estar en inglés o español.
 >
-> **Estado actual:** Fase 2 completada (crear reporte: formulario, fotos, PostGIS y moderación pendiente). El resto del MVP está en el roadmap.
+> **Estado actual:** Fase 4 completada (vista pública: mapa con reportes aprobados, lista con filtros y detalle con contador de días abierto). El resto del MVP está en el roadmap.
 
 ---
 
@@ -318,7 +318,7 @@ VITE_MAP_CENTER_LNG=-54.8056
 - [x] **Fase 1 — Base:** setup del monorepo, migraciones, PostGIS, healthcheck y conexión a Neon.
 - [x] **Fase 2 — Crear reporte:** formulario con mapa + subida de fotos + validación.
 - [x] **Fase 3 — Moderación:** login admin + cola de pendientes + aprobar/rechazar/duplicado.
-- [ ] **Fase 4 — Vista pública:** mapa, lista con filtros, detalle con contador de días.
+- [x] **Fase 4 — Vista pública:** mapa, lista con filtros, detalle con contador de días.
 - [ ] **Fase 5 — Solución:** sugerencias de "ya lo arreglaron" + marcar como solucionado.
 - [ ] **Fase 6 — Producción:** deploy, dominio, política de privacidad, tests básicos.
 - [ ] **Fase 7 — Impacto:** estadísticas por barrio y exportar PDF.

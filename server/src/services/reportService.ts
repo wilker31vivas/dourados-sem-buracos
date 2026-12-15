@@ -4,8 +4,14 @@ import {
   insertReportWithPhotos,
   type NewReportPhoto,
 } from "../repositories/reportRepository.js";
+import {
+  countPublicReports,
+  findPublicReportById,
+  findPublicReports,
+  type PublicReportRow,
+} from "../repositories/publicReportRepository.js";
 import { neighborhoodExists } from "../repositories/neighborhoodRepository.js";
-import type { CreateReportInput } from "../schemas/report.js";
+import type { CreateReportInput, ListReportsQuery } from "../schemas/report.js";
 import { deleteUploadedPhoto, uploadReportPhoto } from "./cloudinaryService.js";
 import { verifyTurnstileToken } from "./turnstileService.js";
 
@@ -56,4 +62,92 @@ export async function createReport({
     await Promise.allSettled(uploaded.map((photo) => deleteUploadedPhoto(photo.publicId)));
     throw error;
   }
+}
+
+// --- Public read side -----------------------------------------------------
+
+export type PublicSeverity = "low" | "medium" | "high";
+export type PublicStatus = "open" | "resolved";
+
+// Public DTO: never carries reporter_contact, rejection_reason or duplicate_of.
+// Dates are serialized to ISO by JSON.stringify on the way out, same as admin.
+export type PublicReport = {
+  id: string;
+  address_text: string;
+  neighborhood: string;
+  severity: PublicSeverity;
+  status: PublicStatus;
+  description: string | null;
+  reporter_name: string | null;
+  created_at: Date;
+  approved_at: Date | null;
+  resolved_at: Date | null;
+  lat: number;
+  lng: number;
+  photos: { url: string }[];
+  days_open: number | null;
+};
+
+export type PublicReportsPage = {
+  reports: PublicReport[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+};
+
+const PUBLIC_STATUSES: readonly string[] = ["open", "resolved"];
+
+// Defense in depth: the repository already filters by status in SQL, but the
+// service also refuses to map anything that is not open/resolved. That keeps
+// the "pending never goes public" rule testable without a database and safe
+// against a future query change.
+function toPublicReport(row: PublicReportRow): PublicReport | null {
+  if (!PUBLIC_STATUSES.includes(row.status)) {
+    return null;
+  }
+  return {
+    id: row.id,
+    address_text: row.address_text,
+    neighborhood: row.neighborhood,
+    severity: row.severity as PublicSeverity,
+    status: row.status as PublicStatus,
+    description: row.description,
+    reporter_name: row.reporter_name,
+    created_at: row.created_at,
+    approved_at: row.approved_at,
+    resolved_at: row.resolved_at,
+    lat: row.lat,
+    lng: row.lng,
+    photos: row.photos,
+    days_open: row.days_open,
+  };
+}
+
+export async function listPublicReports(query: ListReportsQuery): Promise<PublicReportsPage> {
+  const [rows, total] = await Promise.all([
+    findPublicReports(query),
+    countPublicReports(query),
+  ]);
+  const reports = rows
+    .map(toPublicReport)
+    .filter((report): report is PublicReport => report !== null);
+  return {
+    reports,
+    total,
+    page: query.page,
+    limit: query.limit,
+    pages: Math.max(1, Math.ceil(total / query.limit)),
+  };
+}
+
+export async function getPublicReport(id: string): Promise<PublicReport> {
+  const row = await findPublicReportById(id);
+  const report = row ? toPublicReport(row) : null;
+  if (!report) {
+    // Same 404 for "does not exist" and "still under moderation": the public
+    // endpoint must not reveal that a hidden report exists.
+    throw new AppError(404, "REPORT_NOT_FOUND", "Reporte não encontrado.");
+  }
+  return report;
 }

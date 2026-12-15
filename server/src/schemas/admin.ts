@@ -44,9 +44,5 @@ export const adminReportsQuerySchema = z.object({
 
 export type AdminReportsQuery = z.infer<typeof adminReportsQuerySchema>;
 
-// /api/admin/reports/:id and its subroutes
-export const reportIdParamsSchema = z.object({
-  id: z.uuid({ error: "ID de reporte inválido." }),
-});
-
-export type ReportIdParams = z.infer<typeof reportIdParamsSchema>;
+// reportIdParamsSchema moved to ./report.ts: the public detail endpoint and
+// the admin routes validate the same :id param.

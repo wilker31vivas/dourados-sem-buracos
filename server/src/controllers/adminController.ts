@@ -9,8 +9,8 @@ import type {
   LoginInput,
   RejectReportInput,
   DuplicateReportInput,
-  ReportIdParams,
 } from "../schemas/admin.js";
+import type { ReportIdParams } from "../schemas/report.js";
 import {
   approveReport,
   authenticateAdmin,

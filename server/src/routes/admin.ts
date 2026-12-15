@@ -18,8 +18,8 @@ import {
   duplicateReportSchema,
   loginSchema,
   rejectReportSchema,
-  reportIdParamsSchema,
 } from "../schemas/admin.js";
+import { reportIdParamsSchema } from "../schemas/report.js";
 
 export const adminRouter = Router();
 

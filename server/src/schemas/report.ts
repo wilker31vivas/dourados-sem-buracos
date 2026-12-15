@@ -39,3 +39,62 @@ export const createReportSchema = z.object({
 });
 
 export type CreateReportInput = z.infer<typeof createReportSchema>;
+
+// GET /api/reports/:id and /api/admin/reports/:id and its subroutes.
+export const reportIdParamsSchema = z.object({
+  id: z.uuid({ error: "ID de reporte inválido." }),
+});
+
+export type ReportIdParams = z.infer<typeof reportIdParamsSchema>;
+
+export type BBox = { west: number; south: number; east: number; north: number };
+
+// bbox arrives as "west,south,east,north" (Leaflet's toBBoxString order).
+// Returns null for anything malformed, inverted or out of range.
+function parseBBox(value: string): BBox | null {
+  const parts = value.split(",").map((part) => Number(part.trim()));
+  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) {
+    return null;
+  }
+  // Safe: the length check above guarantees the four coordinates exist.
+  const [west, south, east, north] = parts as [number, number, number, number];
+  const inRange = west >= -180 && east <= 180 && south >= -90 && north <= 90;
+  if (!inRange || west >= east || south >= north) {
+    return null;
+  }
+  return { west, south, east, north };
+}
+
+const bbox = z
+  .string({ error: "Área do mapa inválida." })
+  .trim()
+  .refine((value) => parseBBox(value) !== null, { error: "Área do mapa inválida." })
+  .transform((value) => parseBBox(value) as BBox);
+
+// GET /api/reports — public list. status is intentionally limited to the two
+// statuses that may ever be public: pending/rejected/duplicate are not
+// filterable because they are not served at all.
+export const listReportsQuerySchema = z.object({
+  neighborhood: z
+    .string()
+    .trim()
+    .min(1, "Bairro inválido.")
+    .max(100, "Bairro inválido.")
+    .optional(),
+  severity: z.enum(["low", "medium", "high"], { error: "Gravidade inválida." }).optional(),
+  status: z.enum(["open", "resolved"], { error: "Estado inválido." }).optional(),
+  bbox: bbox.optional(),
+  page: z.coerce
+    .number({ message: "Página inválida." })
+    .int("Página inválida.")
+    .min(1, "Página inválida.")
+    .default(1),
+  limit: z.coerce
+    .number({ message: "Limite inválido." })
+    .int("Limite inválido.")
+    .min(1, "Limite inválido.")
+    .max(100, "Limite inválido.")
+    .default(20),
+});
+
+export type ListReportsQuery = z.infer<typeof listReportsQuerySchema>;
