@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { SeverityBadge, StatusBadge, formatOpenDays } from "../components/public/Badges.tsx";
-import { ReportMap } from "../components/public/ReportMap.tsx";
+import { SeverityBadge, StatusBadge } from "../components/public/Badges.tsx";
+import { LazyReportMap } from "../components/public/LazyReportMap.tsx";
 import { SuggestionForm } from "../components/public/SuggestionForm.tsx";
 import { ApiError, getPublicReport, type PublicReport } from "../services/reports.ts";
 
@@ -52,7 +52,7 @@ export default function ReportDetailPage() {
   if (state.kind === "loading") {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <p className="text-neutral-600" role="status">
+        <p className="font-display text-ink-muted" role="status">
           Carregando reporte…
         </p>
       </main>
@@ -62,18 +62,18 @@ export default function ReportDetailPage() {
   if (state.kind === "error") {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <p className="text-red-600" role="alert">
+        <p className="font-display text-lg font-semibold text-danger" role="alert">
           {state.notFound ? "Reporte não encontrado." : state.message}
         </p>
         {state.notFound && (
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-ink-muted">
             Ele pode ter sido removido ou ainda está em moderação.
           </p>
         )}
-        <div className="mt-5 flex gap-3">
+        <div className="mt-5 flex flex-wrap gap-3">
           <Link
             to="/"
-            className="rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 py-2.5 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong"
           >
             Voltar ao mapa
           </Link>
@@ -81,7 +81,7 @@ export default function ReportDetailPage() {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-control bg-surface px-4 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper"
             >
               Tentar novamente
             </button>
@@ -96,14 +96,28 @@ export default function ReportDetailPage() {
   return (
     <main className="mx-auto min-h-dvh max-w-2xl px-4 py-5">
       <header className="mb-4 flex items-center justify-between gap-3">
-        <Link to="/" className="text-sm font-medium text-neutral-600 underline">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-ink-muted underline"
+        >
           ← Voltar
         </Link>
         <Link
           to="/reportar"
-          className="rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong"
         >
-          🕳️ Reportar
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v8M8 12h8" strokeLinecap="round" />
+          </svg>
+          Reportar
         </Link>
       </header>
 
@@ -112,25 +126,48 @@ export default function ReportDetailPage() {
         <StatusBadge status={report.status} />
       </div>
 
-      <h1 className="mt-2 text-xl font-semibold text-neutral-900">{report.address_text}</h1>
-      <p className="text-sm text-neutral-600">{report.neighborhood}</p>
+      <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">
+        {report.address_text}
+      </h1>
+      <p className="mt-1 text-sm text-ink-muted">{report.neighborhood}</p>
 
-      {/* The day counter is the headline metric of the whole app. */}
+      {/* The day counter is the headline metric of the whole app: open ones
+          wear the loud inverted block, resolved ones recede. */}
       {report.days_open !== null && (
         <p
-          className="mt-3 rounded-xl bg-neutral-900 px-4 py-3 text-base font-semibold text-white"
+          className={`mt-3 inline-flex items-center gap-1.5 rounded-md px-4 py-3 font-display text-base font-semibold ${
+            report.status === "open"
+              ? "bg-strong text-on-strong"
+              : "border border-hairline bg-paper text-ink-muted"
+          }`}
           role="status"
         >
-          <span aria-hidden="true">🕒</span>{" "}
-          {report.status === "resolved"
-            ? `Ficou aberto por ${formatOpenDays(report.days_open)}`
-            : `Reportado há ${formatOpenDays(report.days_open)}`}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="size-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <circle cx="8" cy="8" r="6" />
+            <path d="M8 4.5V8l2.5 1.5" strokeLinecap="round" />
+          </svg>
+          <span>{report.status === "resolved" ? "Ficou aberto por" : "Reportado há"}</span>
+          <span
+            className={`text-xl font-bold tabular-nums ${
+              report.status === "open" ? "" : "text-solved"
+            }`}
+          >
+            {report.days_open}
+          </span>
+          <span>{report.days_open === 1 ? "dia" : "dias"}</span>
         </p>
       )}
 
       {report.photos.length > 0 && (
         <div className="mt-4">
-          <h2 className="text-sm font-semibold text-neutral-900">Fotos</h2>
+          <h2 className="font-display text-sm font-semibold text-ink">Fotos</h2>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {report.photos.map((photo, index) => (
               <a key={photo.url} href={photo.url} target="_blank" rel="noreferrer">
@@ -138,7 +175,7 @@ export default function ReportDetailPage() {
                   src={photo.url}
                   alt={`Foto ${index + 1} do reporte em ${report.address_text}`}
                   loading="lazy"
-                  className="aspect-square w-full rounded-lg object-cover"
+                  className="aspect-square w-full rounded-lg bg-skeleton object-cover"
                 />
               </a>
             ))}
@@ -147,22 +184,22 @@ export default function ReportDetailPage() {
       )}
 
       {report.description && (
-        <p className="mt-4 text-sm text-neutral-700">{report.description}</p>
+        <p className="mt-4 text-sm leading-relaxed text-ink">{report.description}</p>
       )}
 
       {report.reporter_name && (
-        <p className="mt-3 text-xs text-neutral-500">Reportado por {report.reporter_name}</p>
+        <p className="mt-3 text-xs text-ink-muted">Reportado por {report.reporter_name}</p>
       )}
 
-      <dl className="mt-4 flex flex-col gap-1 text-sm">
+      <dl className="mt-4 flex flex-col gap-1.5 text-sm">
         <div className="flex justify-between gap-3">
-          <dt className="text-neutral-500">Reportado em</dt>
-          <dd className="text-right text-neutral-900">{formatDate(report.created_at)}</dd>
+          <dt className="text-ink-muted">Reportado em</dt>
+          <dd className="text-right font-medium text-ink">{formatDate(report.created_at)}</dd>
         </div>
         {report.resolved_at && (
           <div className="flex justify-between gap-3">
-            <dt className="text-neutral-500">Solucionado em</dt>
-            <dd className="text-right text-neutral-900">{formatDate(report.resolved_at)}</dd>
+            <dt className="text-ink-muted">Solucionado em</dt>
+            <dd className="text-right font-medium text-ink">{formatDate(report.resolved_at)}</dd>
           </div>
         )}
       </dl>
@@ -170,12 +207,13 @@ export default function ReportDetailPage() {
       {/* Only open reports take suggestions: a resolved one is already closed. */}
       {report.status === "open" && <SuggestionForm reportId={report.id} />}
 
-      <div className="mt-4">
-        <h2 className="text-sm font-semibold text-neutral-900">Localização</h2>
+      <div className="mt-6">
+        <h2 className="font-display text-sm font-semibold text-ink">Localização</h2>
         <div className="mt-2">
-          <ReportMap
+          <LazyReportMap
             filters={{}}
             focus={{ lat: report.lat, lng: report.lng, severity: report.severity }}
+            fallbackClassName="h-44"
           />
         </div>
       </div>

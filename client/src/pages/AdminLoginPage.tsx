@@ -51,15 +51,17 @@ export default function AdminLoginPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-      <p className="text-sm font-medium tracking-wide text-neutral-500 uppercase">
+      <p className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
         Dourados, MS
       </p>
-      <h1 className="mt-2 text-2xl font-semibold text-neutral-900">Moderação</h1>
-      <p className="mt-2 text-neutral-600">Área restrita aos administradores.</p>
+      <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">
+        Moderação
+      </h1>
+      <p className="mt-2 text-ink-muted">Área restrita aos administradores.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-neutral-700">E-mail</span>
+          <span className="font-display text-sm font-semibold text-ink">E-mail</span>
           <input
             type="email"
             value={email}
@@ -68,24 +70,24 @@ export default function AdminLoginPage() {
             autoCapitalize="none"
             spellCheck={false}
             required
-            className="rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base text-neutral-900 focus:border-neutral-900 focus:outline-none"
+            className="min-h-12 rounded-lg border border-control bg-surface px-3 py-3 text-base text-ink transition-colors focus:border-brand"
           />
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-neutral-700">Senha</span>
+          <span className="font-display text-sm font-semibold text-ink">Senha</span>
           <input
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
             required
-            className="rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base text-neutral-900 focus:border-neutral-900 focus:outline-none"
+            className="min-h-12 rounded-lg border border-control bg-surface px-3 py-3 text-base text-ink transition-colors focus:border-brand"
           />
         </label>
 
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="font-display text-sm font-semibold text-danger" role="alert">
             {error}
           </p>
         )}
@@ -93,7 +95,7 @@ export default function AdminLoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-neutral-900 px-4 py-3 font-semibold text-white disabled:opacity-60"
+          className="min-h-12 rounded-lg bg-brand px-4 py-3 font-display font-semibold text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-60"
         >
           {submitting ? "Entrando…" : "Entrar"}
         </button>
@@ -101,7 +103,7 @@ export default function AdminLoginPage() {
 
       <Link
         to="/"
-        className="mt-6 text-center text-sm font-medium text-neutral-600 underline"
+        className="mt-6 text-center font-display text-sm font-semibold text-ink-muted underline"
       >
         Voltar ao início
       </Link>

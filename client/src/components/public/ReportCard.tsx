@@ -6,14 +6,17 @@ export function ReportCard({ report }: { report: PublicReport }) {
   const cover = report.photos[0];
 
   return (
-    <li className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
-      <Link to={`/reportes/${report.id}`} className="block">
+    <li className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-sm transition-shadow hover:shadow-md">
+      <Link to={`/reportes/${report.id}`} className="block p-4">
         {cover && (
           <img
             src={cover.url}
             alt={`Foto do problema em ${report.address_text}`}
+            width={1600}
+            height={900}
             loading="lazy"
-            className="aspect-video w-full rounded-lg object-cover"
+            decoding="async"
+            className="aspect-video w-full rounded-lg bg-skeleton object-cover"
           />
         )}
 
@@ -22,10 +25,12 @@ export function ReportCard({ report }: { report: PublicReport }) {
           <StatusBadge status={report.status} />
         </div>
 
-        <h2 className="mt-2 font-semibold text-neutral-900">{report.address_text}</h2>
-        <p className="text-sm text-neutral-600">{report.neighborhood}</p>
+        <h2 className="mt-2 font-display text-base font-semibold text-ink">
+          {report.address_text}
+        </h2>
+        <p className="mt-0.5 text-sm text-ink-muted">{report.neighborhood}</p>
 
-        <div className="mt-2">
+        <div className="mt-3">
           <DaysOpenBadge days={report.days_open} status={report.status} />
         </div>
       </Link>

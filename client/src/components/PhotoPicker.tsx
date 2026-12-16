@@ -68,8 +68,8 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 
   return (
     <div>
-      <span className="text-sm font-medium text-neutral-700">Fotos *</span>
-      <p className="mt-0.5 text-sm text-neutral-600">
+      <span className="font-display text-sm font-semibold text-ink">Fotos *</span>
+      <p className="mt-0.5 text-sm text-ink-muted">
         Até {MAX_PHOTOS} fotos, a primeira é a principal.
       </p>
 
@@ -85,7 +85,7 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
               type="button"
               onClick={() => removePhoto(index)}
               aria-label={`Remover foto ${index + 1}`}
-              className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-neutral-900 text-sm text-white"
+              className="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-strong text-sm font-bold text-on-strong"
             >
               ×
             </button>
@@ -96,10 +96,21 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-neutral-300 text-neutral-500 active:bg-neutral-100"
+            className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-control font-display text-ink-muted transition-colors hover:bg-paper disabled:opacity-50"
             disabled={compressing}
           >
-            <span className="text-2xl leading-none">📷</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            >
+              <path d="M3 8.5h3.5L8 6h8l1.5 2.5H21v10H3Z" />
+              <circle cx="12" cy="13" r="3.2" />
+            </svg>
             <span className="text-xs">{compressing ? "Processando…" : "Adicionar"}</span>
           </button>
         )}
@@ -115,7 +126,7 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
       />
 
       {error && (
-        <p className="mt-1.5 text-sm text-red-600" role="alert">
+        <p className="mt-1.5 text-sm text-danger" role="alert">
           {error}
         </p>
       )}

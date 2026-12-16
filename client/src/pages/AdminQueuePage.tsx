@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DuplicateDialog } from "../components/admin/DuplicateDialog.tsx";
 import { RejectDialog } from "../components/admin/RejectDialog.tsx";
+import { EmptyState } from "../components/feedback/EmptyState.tsx";
+import { SeverityBadge } from "../components/public/Badges.tsx";
 import {
   ApiError,
   acceptSuggestion,
@@ -21,20 +23,7 @@ import {
   type AdminReportDetail,
   type AdminReportSummary,
   type ResolutionSuggestion,
-  type Severity,
 } from "../services/admin.ts";
-
-const SEVERITY_LABEL: Record<Severity, string> = {
-  low: "Leve",
-  medium: "Moderado",
-  high: "Grave",
-};
-
-const SEVERITY_CLASS: Record<Severity, string> = {
-  low: "bg-emerald-100 text-emerald-800",
-  medium: "bg-amber-100 text-amber-800",
-  high: "bg-red-100 text-red-800",
-};
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR", {
@@ -42,16 +31,6 @@ function formatDate(iso: string): string {
     month: "2-digit",
     year: "numeric",
   });
-}
-
-function SeverityBadge({ severity }: { severity: Severity }) {
-  return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${SEVERITY_CLASS[severity]}`}
-    >
-      {SEVERITY_LABEL[severity]}
-    </span>
-  );
 }
 
 type DuplicateTarget = {
@@ -338,7 +317,7 @@ export default function AdminQueuePage() {
   if (loadState === "loading") {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <p className="text-neutral-600" role="status">
+        <p className="font-display text-ink-muted" role="status">
           Carregando a fila de moderação…
         </p>
       </main>
@@ -348,13 +327,13 @@ export default function AdminQueuePage() {
   if (loadState === "error") {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <p className="text-red-600" role="alert">
+        <p className="font-display font-semibold text-danger" role="alert">
           {loadError}
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-4 self-start rounded-lg bg-neutral-900 px-4 py-2.5 font-semibold text-white"
+          className="mt-4 min-h-11 self-start rounded-lg bg-brand px-4 py-2.5 font-display font-semibold text-on-brand transition-colors hover:bg-brand-strong"
         >
           Tentar novamente
         </button>
@@ -366,16 +345,18 @@ export default function AdminQueuePage() {
     <main className="mx-auto min-h-dvh max-w-2xl px-4 py-6">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
+          <p className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
             Dourados, MS
           </p>
-          <h1 className="text-xl font-semibold text-neutral-900">Fila de moderação</h1>
-          {admin && <p className="text-sm text-neutral-600">{admin.email}</p>}
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">
+            Fila de moderação
+          </h1>
+          {admin && <p className="text-sm text-ink-muted">{admin.email}</p>}
         </div>
         <button
           type="button"
           onClick={() => void handleLogout()}
-          className="text-sm font-medium text-neutral-600 underline"
+          className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-ink-muted underline"
         >
           Sair
         </button>
@@ -383,7 +364,7 @@ export default function AdminQueuePage() {
 
       {flash && (
         <div
-          className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+          className="mb-3 rounded-lg bg-solved px-3 py-2.5 font-display text-sm font-semibold text-on-solved"
           role="status"
         >
           {flash}
@@ -392,7 +373,7 @@ export default function AdminQueuePage() {
 
       {actionError && (
         <div
-          className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="mb-3 rounded-lg border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger"
           role="alert"
         >
           {actionError}
@@ -400,7 +381,7 @@ export default function AdminQueuePage() {
       )}
 
       <nav
-        className="mb-4 flex gap-1 rounded-xl border border-neutral-200 bg-white p-1 shadow-sm"
+        className="mb-4 flex gap-1 rounded-xl border border-hairline bg-surface p-1 shadow-sm"
         aria-label="Abas do painel"
       >
         {TABS.map((item) => (
@@ -409,10 +390,10 @@ export default function AdminQueuePage() {
             type="button"
             onClick={() => switchTab(item.id)}
             aria-current={tab === item.id ? "page" : undefined}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${
+            className={`flex-1 min-h-11 rounded-lg px-3 py-2.5 font-display text-sm font-semibold transition-colors ${
               tab === item.id
-                ? "bg-neutral-900 text-white"
-                : "text-neutral-600 hover:bg-neutral-100"
+                ? "bg-brand text-on-brand"
+                : "text-ink-muted hover:bg-paper"
             }`}
           >
             {item.label}
@@ -422,7 +403,7 @@ export default function AdminQueuePage() {
 
       {tabError && (
         <div
-          className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          className="mb-3 rounded-lg border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger"
           role="alert"
         >
           {tabError}
@@ -430,17 +411,15 @@ export default function AdminQueuePage() {
       )}
 
       {tabLoading ? (
-        <p className="text-sm text-neutral-600" role="status">
+        <p className="text-sm text-ink-muted" role="status">
           Carregando…
         </p>
       ) : tab === "suggestions" ? (
         suggestions.length === 0 ? (
-          <p className="rounded-xl border border-neutral-200 bg-white p-6 text-center text-neutral-600">
-            Nenhuma sugestão pendente. 🎉
-          </p>
+          <EmptyState title="Nenhuma sugestão pendente." />
         ) : (
           <>
-            <p className="mb-3 text-sm text-neutral-600">
+            <p className="mb-3 text-sm text-ink-muted">
               {suggestions.length}{" "}
               {suggestions.length === 1
                 ? "sugestão aguardando"
@@ -457,27 +436,27 @@ export default function AdminQueuePage() {
                 return (
                   <li
                     key={suggestion.id}
-                    className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+                    className="rounded-2xl border border-hairline bg-surface p-4 shadow-sm"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <SeverityBadge severity={suggestion.severity} />
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-ink-muted">
                         Sugerido em {formatDate(suggestion.created_at)}
                       </span>
                       {reportClosed && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className="rounded-full bg-solved px-2.5 py-0.5 font-display text-xs font-semibold text-on-solved">
                           Reporte já solucionado
                         </span>
                       )}
                     </div>
 
-                    <h2 className="mt-2 font-semibold text-neutral-900">
+                    <h2 className="mt-2 font-display text-base font-semibold text-ink">
                       {suggestion.address_text}
                     </h2>
-                    <p className="text-sm text-neutral-600">{suggestion.neighborhood}</p>
+                    <p className="text-sm text-ink-muted">{suggestion.neighborhood}</p>
 
                     {suggestion.comment && (
-                      <p className="mt-3 rounded-lg bg-neutral-50 p-3 text-sm text-neutral-800">
+                      <p className="mt-3 rounded-lg border border-hairline bg-paper p-3 text-sm text-ink">
                         {suggestion.comment}
                       </p>
                     )}
@@ -499,7 +478,7 @@ export default function AdminQueuePage() {
                           type="button"
                           onClick={() => handleAcceptSuggestion(suggestion)}
                           disabled={busy}
-                          className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                          className="min-h-11 rounded-lg bg-solved px-3 py-2.5 font-display text-sm font-semibold text-on-solved transition-colors hover:opacity-90 disabled:opacity-50"
                         >
                           Aceitar e solucionar
                         </button>
@@ -508,13 +487,13 @@ export default function AdminQueuePage() {
                         type="button"
                         onClick={() => handleDismissSuggestion(suggestion)}
                         disabled={busy}
-                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-700 disabled:opacity-50"
+                        className="rounded-lg border border-control bg-surface px-3 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-50"
                       >
                         Descartar
                       </button>
                       <Link
                         to={`/reportes/${suggestion.report_id}`}
-                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-700"
+                        className="rounded-lg border border-control bg-surface px-3 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper"
                       >
                         Ver reporte
                       </Link>
@@ -527,12 +506,10 @@ export default function AdminQueuePage() {
         )
       ) : tab === "open" ? (
         reports.length === 0 ? (
-          <p className="rounded-xl border border-neutral-200 bg-white p-6 text-center text-neutral-600">
-            Nenhum reporte aberto. 🎉
-          </p>
+          <EmptyState title="Nenhum reporte aberto." />
         ) : (
           <>
-            <p className="mb-3 text-sm text-neutral-600">
+            <p className="mb-3 text-sm text-ink-muted">
               {reports.length}{" "}
               {reports.length === 1 ? "reporte aberto" : "reportes abertos"} sem solução.
             </p>
@@ -543,17 +520,17 @@ export default function AdminQueuePage() {
                 return (
                   <li
                     key={report.id}
-                    className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+                    className="rounded-2xl border border-hairline bg-surface p-4 shadow-sm"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <SeverityBadge severity={report.severity} />
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-ink-muted">
                         Reportado em {formatDate(report.created_at)}
                       </span>
                     </div>
 
-                    <h2 className="mt-2 font-semibold text-neutral-900">{report.address_text}</h2>
-                    <p className="text-sm text-neutral-600">{report.neighborhood}</p>
+                    <h2 className="mt-2 font-display text-base font-semibold text-ink">{report.address_text}</h2>
+                    <p className="text-sm text-ink-muted">{report.neighborhood}</p>
 
                     {report.photos[0] && (
                       <img
@@ -564,7 +541,7 @@ export default function AdminQueuePage() {
                     )}
 
                     {report.description && (
-                      <p className="mt-3 text-sm text-neutral-700">{report.description}</p>
+                      <p className="mt-3 text-sm leading-relaxed text-ink">{report.description}</p>
                     )}
 
                     <div className="mt-4 flex flex-wrap gap-2">
@@ -572,13 +549,13 @@ export default function AdminQueuePage() {
                         type="button"
                         onClick={() => handleResolve(report)}
                         disabled={busy}
-                        className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-solved px-3 py-2.5 font-display text-sm font-semibold text-on-solved transition-colors hover:opacity-90 disabled:opacity-50"
                       >
                         Marcar como solucionado
                       </button>
                       <Link
                         to={`/reportes/${report.id}`}
-                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-700"
+                        className="rounded-lg border border-control bg-surface px-3 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper"
                       >
                         Ver reporte
                       </Link>
@@ -592,11 +569,9 @@ export default function AdminQueuePage() {
       ) : (
         <>
           {reports.length === 0 ? (
-            <p className="rounded-xl border border-neutral-200 bg-white p-6 text-center text-neutral-600">
-              Nenhum reporte pendente de moderação. 🎉
-            </p>
+            <EmptyState title="Nenhum reporte pendente de moderação." />
           ) : (
-            <p className="mb-3 text-sm text-neutral-600">
+            <p className="mb-3 text-sm text-ink-muted">
               {reports.length}{" "}
               {reports.length === 1 ? "reporte aguardando" : "reportes aguardando"} revisão.
             </p>
@@ -610,17 +585,17 @@ export default function AdminQueuePage() {
               return (
                 <li
                   key={report.id}
-                  className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+                  className="rounded-2xl border border-hairline bg-surface p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <SeverityBadge severity={report.severity} />
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-ink-muted">
                       Reportado em {formatDate(report.created_at)}
                     </span>
                   </div>
 
-                  <h2 className="mt-2 font-semibold text-neutral-900">{report.address_text}</h2>
-                  <p className="text-sm text-neutral-600">{report.neighborhood}</p>
+                  <h2 className="mt-2 font-display text-base font-semibold text-ink">{report.address_text}</h2>
+                  <p className="text-sm text-ink-muted">{report.neighborhood}</p>
 
                   {report.photos[0] && (
                     <img
@@ -631,11 +606,11 @@ export default function AdminQueuePage() {
                   )}
 
                   {report.description && (
-                    <p className="mt-3 text-sm text-neutral-700">{report.description}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-ink">{report.description}</p>
                   )}
 
                   {report.reporter_name && (
-                    <p className="mt-2 text-xs text-neutral-500">
+                    <p className="mt-2 text-xs text-ink-muted">
                       Reportado por {report.reporter_name}
                     </p>
                   )}
@@ -645,7 +620,7 @@ export default function AdminQueuePage() {
                       type="button"
                       onClick={() => handleApprove(report)}
                       disabled={busy}
-                      className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                      className="min-h-11 rounded-lg bg-solved px-3 py-2.5 font-display text-sm font-semibold text-on-solved transition-colors hover:opacity-90 disabled:opacity-50"
                     >
                       Aprovar
                     </button>
@@ -656,7 +631,7 @@ export default function AdminQueuePage() {
                         setRejectTarget(report);
                       }}
                       disabled={busy}
-                      className="rounded-lg border border-red-300 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-50"
+                      className="rounded-lg border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger disabled:opacity-50"
                     >
                       Rejeitar
                     </button>
@@ -667,7 +642,7 @@ export default function AdminQueuePage() {
                         setDuplicateTarget({ report });
                       }}
                       disabled={busy}
-                      className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800 disabled:opacity-50"
+                      className="rounded-lg border border-sev-med-fg/40 bg-sev-med-bg px-3 py-2.5 font-display text-sm font-semibold text-sev-med-fg disabled:opacity-50"
                     >
                       Duplicado
                     </button>
@@ -676,28 +651,28 @@ export default function AdminQueuePage() {
                   <button
                     type="button"
                     onClick={() => toggleDetails(report)}
-                    className="mt-2 text-sm font-medium text-neutral-600 underline"
+                    className="mt-2 font-display text-sm font-semibold text-ink underline"
                   >
                     {expanded ? "Ocultar detalhes" : "Ver detalhes"}
                   </button>
 
                   {expanded && (
-                    <div className="mt-3 border-t border-neutral-200 pt-3">
+                    <div className="mt-3 border-t border-hairline pt-3">
                       {detailLoading && (
-                        <p className="text-sm text-neutral-600" role="status">
+                        <p className="text-sm text-ink-muted" role="status">
                           Carregando detalhes…
                         </p>
                       )}
 
                       {detailError && (
                         <div>
-                          <p className="text-sm text-red-600" role="alert">
+                          <p className="text-sm font-semibold text-danger" role="alert">
                             {detailError}
                           </p>
                           <button
                             type="button"
                             onClick={() => toggleDetails(report)}
-                            className="mt-2 text-sm font-medium underline"
+                            className="mt-2 font-display text-sm font-semibold text-brand underline"
                           >
                             Tentar novamente
                           </button>
@@ -708,7 +683,7 @@ export default function AdminQueuePage() {
                         <div className="flex flex-col gap-4">
                           {detail.photos.length > 0 && (
                             <div>
-                              <h3 className="text-sm font-semibold text-neutral-900">Fotos</h3>
+                              <h3 className="font-display text-sm font-semibold text-ink">Fotos</h3>
                               <div className="mt-2 grid grid-cols-3 gap-2">
                                 {detail.photos.map((photo, index) => (
                                   <a
@@ -730,38 +705,38 @@ export default function AdminQueuePage() {
 
                           <dl className="flex flex-col gap-1 text-sm">
                             <div className="flex justify-between gap-3">
-                              <dt className="text-neutral-500">Contato</dt>
-                              <dd className="text-right text-neutral-900">
+                              <dt className="text-ink-muted">Contato</dt>
+                              <dd className="text-right font-medium text-ink">
                                 {detail.reporter_contact ?? "não informado"}
                               </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                              <dt className="text-neutral-500">Reportado por</dt>
-                              <dd className="text-right text-neutral-900">
+                              <dt className="text-ink-muted">Reportado por</dt>
+                              <dd className="text-right font-medium text-ink">
                                 {detail.reporter_name ?? "anônimo"}
                               </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                              <dt className="text-neutral-500">Criado em</dt>
-                              <dd className="text-right text-neutral-900">
+                              <dt className="text-ink-muted">Criado em</dt>
+                              <dd className="text-right font-medium text-ink">
                                 {formatDate(detail.created_at)}
                               </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                              <dt className="text-neutral-500">Coordenadas</dt>
-                              <dd className="font-mono text-xs text-neutral-900">
+                              <dt className="text-ink-muted">Coordenadas</dt>
+                              <dd className="font-mono text-xs text-ink">
                                 {detail.lat.toFixed(5)}, {detail.lng.toFixed(5)}
                               </dd>
                             </div>
                           </dl>
 
                           <div>
-                            <h3 className="text-sm font-semibold text-neutral-900">
+                            <h3 className="font-display text-sm font-semibold text-ink">
                               Possíveis duplicados (até 50 m)
                             </h3>
 
                             {nearby.length === 0 ? (
-                              <p className="mt-1 text-sm text-neutral-600">
+                              <p className="mt-1 text-sm text-ink-muted">
                                 Nenhum reporte aprovado nas proximidades.
                               </p>
                             ) : (
@@ -769,13 +744,13 @@ export default function AdminQueuePage() {
                                 {nearby.map((row) => (
                                   <li
                                     key={row.id}
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-2.5"
+                                    className="flex items-center justify-between gap-3 rounded-lg border border-hairline p-2.5"
                                   >
                                     <span>
-                                      <span className="block text-sm font-medium text-neutral-900">
+                                      <span className="block text-sm font-semibold text-ink">
                                         {row.address_text}
                                       </span>
-                                      <span className="block text-xs text-neutral-500">
+                                      <span className="block text-xs text-ink-muted">
                                         {row.neighborhood} · a {Math.round(row.distance_meters)} m
                                       </span>
                                     </span>
@@ -785,7 +760,7 @@ export default function AdminQueuePage() {
                                         setDuplicateTarget({ report, initialOriginalId: row.id })
                                       }
                                       disabled={busy}
-                                      className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 disabled:opacity-50"
+                                      className="shrink-0 rounded-lg border border-sev-med-fg/40 bg-sev-med-bg px-2.5 py-1.5 font-display text-xs font-semibold text-sev-med-fg disabled:opacity-50"
                                     >
                                       Marcar duplicado
                                     </button>

@@ -1,8 +1,171 @@
 @import "tailwindcss";
 
+/* The theme can be forced from the UI, so dark mode is driven by a `.dark`
+   class on <html> instead of the OS preference alone. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Archivo (self-hosted, variable 400–700) carries titles, numbers and UI
+   labels; body copy stays on system-ui so the only extra download is ~35 kB.
+   font-display: swap keeps text visible while the font arrives. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Design tokens ("Cerrado" palette). Every value below was checked against
+   WCAG AA: text pairs ≥ 4.5:1, control borders ≥ 3:1, in both themes. */
+
+/* Basemap filter: warm sepia so the tiles sit inside the paper palette, and a
+   darker desaturated version at night. Applied to the tile layer only (see
+   mapTheme.css), never to markers or popups. */
+:root {
+  --map-tile-filter: sepia(0.22) saturate(0.8) brightness(1.04) contrast(0.98);
+}
+
+.dark {
+  --map-tile-filter: grayscale(0.4) brightness(0.68) sepia(0.25) saturate(0.95);
+}
+
+@theme {
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Archivo", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --color-paper: #f6f2ec;
+  --color-surface: #ffffff;
+  --color-ink: #1f1a15;
+  --color-ink-muted: #6b6157;
+  /* Decorative hairlines stay light on purpose (separation, not information);
+     --color-control is the one that carries UI contrast (≥3:1). */
+  --color-hairline: #e7dfd4;
+  --color-control: #8a7c6b;
+
+  --color-brand: #c2410c;
+  --color-brand-strong: #9a3412;
+  --color-on-brand: #ffffff;
+
+  --color-focus: #c2410c;
+
+  /* Strong blocks (days-open counter, headline metrics). */
+  --color-strong: #1f1a15;
+  --color-on-strong: #f6f2ec;
+
+  --color-solved: #145c43;
+  --color-on-solved: #ffffff;
+
+  --color-sev-low-fg: #166534;
+  --color-sev-low-bg: #e6f4ea;
+  --color-sev-med-fg: #92400e;
+  --color-sev-med-bg: #fbeedc;
+  --color-sev-high-fg: #991b1b;
+  --color-sev-high-bg: #fbe9e9;
+
+  --color-open-fg: #9a3412;
+  --color-open-bg: #fdede2;
+
+  --color-danger: #991b1b;
+  --color-danger-bg: #fbe9e9;
+
+  --color-skeleton: #ebe4d9;
+}
+
+/* Same tokens, dark values. Unlayered so they override the @theme layer. */
+.dark {
+  color-scheme: dark;
+  --color-paper: #171310;
+  --color-surface: #221c17;
+  --color-ink: #f3ede5;
+  --color-ink-muted: #b3a79b;
+  --color-hairline: #3a312a;
+  --color-control: #8a7c6b;
+
+  --color-brand: #fb923c;
+  --color-brand-strong: #fdba74;
+  --color-on-brand: #1f1a15;
+
+  --color-focus: #fb923c;
+
+  /* The metric block inverts to cream so it stays the loudest element. */
+  --color-strong: #f3ede5;
+  --color-on-strong: #171310;
+
+  --color-sev-low-fg: #86efac;
+  --color-sev-low-bg: #17301f;
+  --color-sev-med-fg: #fcd34d;
+  --color-sev-med-bg: #3a2a12;
+  --color-sev-high-fg: #fca5a5;
+  --color-sev-high-bg: #3a1717;
+
+  --color-open-fg: #fdba74;
+  --color-open-bg: #3a2416;
+
+  --color-danger: #fca5a5;
+  --color-danger-bg: #3a1717;
+
+  --color-skeleton: #2e261f;
+}
+
+:root {
+  color-scheme: light;
+}
+
 body {
   margin: 0;
-  background: #fafafa;
-  color: #171717;
-  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Native form controls (checkboxes, radios, selects) pick up the brand color
+   instead of the browser default blue. */
+input,
+select,
+textarea {
+  accent-color: var(--color-brand);
+}
+
+/* Keyboard focus must always be visible (WCAG 2.4.7). Declared outside any
+   layer on purpose: unlayered rules beat Tailwind's layered utilities, so no
+   `focus:outline-none` can hide it again. The 2px offset keeps the ring on
+   the page background, where the brand color reads at ~4.6:1 (light) and
+   ~8.2:1 (dark). */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The map lives inside an overflow-hidden wrapper, so an outward ring would
+   be clipped and invisible: draw it inside the map instead. */
+.leaflet-container:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Respect the OS "reduce motion" setting. Skeletons, transitions and Leaflet's
+   pan/zoom are all CSS-driven, so one rule covers them; content stays fully
+   usable, only the movement is gone. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

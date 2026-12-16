@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+// After leaflet's CSS on purpose: the theme overrides must win the ties.
+import "./public/mapTheme.css";
+import { TILE_ATTRIBUTION, TILE_URL } from "./public/mapConfig.ts";
 
 // Default center: Dourados city center (from env, falls back to known coords).
 const DEFAULT_LAT = Number(import.meta.env.VITE_MAP_CENTER_LAT ?? "-22.2211");
@@ -77,20 +80,20 @@ export function MapPicker({ value, onChange }: MapPickerProps) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-neutral-700">
+        <span className="font-display text-sm font-semibold text-ink">
           Localização no mapa {value ? "" : "*"}
         </span>
         <button
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 active:bg-neutral-100 disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-control bg-surface px-3 py-1.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-60"
         >
           {locating ? "Localizando…" : "Usar minha localização"}
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-neutral-300">
+      <div className="overflow-hidden rounded-2xl border border-hairline">
         <MapContainer
           id="report-map"
           center={center}
@@ -99,8 +102,9 @@ export function MapPicker({ value, onChange }: MapPickerProps) {
           scrollWheelZoom={false}
         >
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution={TILE_ATTRIBUTION}
+            url={TILE_URL}
+            className="map-tiles"
           />
           <ClickHandler onPick={onChange} />
           <Recenter pin={value} />
@@ -108,13 +112,13 @@ export function MapPicker({ value, onChange }: MapPickerProps) {
         </MapContainer>
       </div>
 
-      <p className="mt-1.5 text-sm text-neutral-600" role="status">
+      <p className="mt-1.5 text-sm text-ink-muted" role="status">
         {value
           ? `Pin marcado: ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`
           : "Toque no mapa para marcar o ponto exato do problema."}
       </p>
       {geoError && (
-        <p className="mt-1 text-sm text-red-600" role="alert">
+        <p className="mt-1 text-sm text-danger" role="alert">
           {geoError}
         </p>
       )}

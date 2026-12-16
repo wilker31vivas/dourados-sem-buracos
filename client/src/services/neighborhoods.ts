@@ -1,10 +1,9 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { getJson } from "./api.ts";
 
-export async function getNeighborhoods(): Promise<string[]> {
-  const response = await fetch(`${API_URL}/api/neighborhoods`);
-  if (!response.ok) {
-    throw new Error(`Neighborhoods request failed with status ${response.status}`);
-  }
-  const body = (await response.json()) as { neighborhoods: string[] };
+export async function getNeighborhoods(signal?: AbortSignal): Promise<string[]> {
+  const body = await getJson<{ neighborhoods: string[] }>("/api/neighborhoods", {
+    signal,
+    fallbackMessage: "Não foi possível carregar os bairros.",
+  });
   return body.neighborhoods;
 }

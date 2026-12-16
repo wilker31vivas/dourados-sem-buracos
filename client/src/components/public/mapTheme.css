@@ -1,0 +1,95 @@
+/* Leaflet theming for the "Cerrado" palette.
+   Imported right after leaflet/dist/leaflet.css in ReportMap.tsx, in the same
+   lazy chunk, so these rules come after Leaflet's and win ties without any
+   !important. Colour values live as tokens in index.css; this file only maps
+   them onto Leaflet's selectors. */
+
+/* --- Basemap ------------------------------------------------------------ */
+.leaflet-container {
+  background-color: var(--color-skeleton);
+  font-family: var(--font-sans);
+}
+
+/* The tile layer alone is tinted (light: warm sepia; dark: dimmed), so the
+   basemap belongs to the palette while markers keep their exact colours. */
+.leaflet-container .map-tiles {
+  filter: var(--map-tile-filter);
+}
+
+/* Markers are drawn as SVG paths: in dark mode the ink ring would sink into
+   the dark tiles, so it is repainted to paper and the fills are lifted. */
+.dark .leaflet-container .leaflet-overlay-pane svg {
+  filter: brightness(1.5) saturate(1.05);
+}
+
+.dark .leaflet-container .leaflet-overlay-pane svg path {
+  stroke: var(--color-paper);
+}
+
+/* --- Zoom control (44px-class touch targets) ---------------------------- */
+.leaflet-container .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgb(31 26 21 / 0.15);
+}
+
+.leaflet-container .leaflet-bar a,
+.leaflet-container .leaflet-bar a:hover {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 20px;
+  border-bottom-color: var(--color-hairline);
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  background-color: var(--color-paper);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+  background-color: var(--color-surface);
+  color: var(--color-ink-muted);
+  opacity: 0.45;
+}
+
+/* --- Popups ------------------------------------------------------------- */
+.leaflet-container .leaflet-popup-content-wrapper {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgb(31 26 21 / 0.2);
+}
+
+.leaflet-container .leaflet-popup-tip {
+  background-color: var(--color-surface);
+  box-shadow: 0 6px 20px rgb(31 26 21 / 0.2);
+}
+
+.leaflet-container .leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper a {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper a.leaflet-popup-close-button {
+  color: var(--color-ink-muted);
+}
+
+/* --- Attribution -------------------------------------------------------- */
+.leaflet-container .leaflet-control-attribution {
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  color: var(--color-ink-muted);
+  font-size: 11px;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-ink-muted);
+}

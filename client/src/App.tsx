@@ -1,28 +1,44 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
-import AdminLoginPage from "./pages/AdminLoginPage.tsx";
-import AdminQueuePage from "./pages/AdminQueuePage.tsx";
 import PublicReportsPage from "./pages/PublicReportsPage.tsx";
-import ReportCreatePage from "./pages/ReportCreatePage.tsx";
-import ReportDetailPage from "./pages/ReportDetailPage.tsx";
+
+// The landing screen is the only eager route. Everything else — and with it
+// Leaflet's pin picker and the whole moderation panel — is downloaded only
+// when someone actually navigates there, which keeps the first paint small
+// on a slow connection.
+const ReportCreatePage = lazy(() => import("./pages/ReportCreatePage.tsx"));
+const ReportDetailPage = lazy(() => import("./pages/ReportDetailPage.tsx"));
+const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage.tsx"));
+const AdminQueuePage = lazy(() => import("./pages/AdminQueuePage.tsx"));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PublicReportsPage />} />
-        <Route path="/reportes/:id" element={<ReportDetailPage />} />
-        <Route path="/reportar" element={<ReportCreatePage />} />
-        <Route path="/admin" element={<AdminLoginPage />} />
-        <Route
-          path="/admin/painel"
-          element={
-            <ProtectedRoute>
-              <AdminQueuePage />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+      <Suspense
+        fallback={
+          <main className="mx-auto flex min-h-dvh max-w-lg items-center justify-center px-5">
+            <p className="text-ink-muted" role="status">
+              Carregando…
+            </p>
+          </main>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<PublicReportsPage />} />
+          <Route path="/reportes/:id" element={<ReportDetailPage />} />
+          <Route path="/reportar" element={<ReportCreatePage />} />
+          <Route path="/admin" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/painel"
+            element={
+              <ProtectedRoute>
+                <AdminQueuePage />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

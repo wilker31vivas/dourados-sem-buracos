@@ -41,31 +41,34 @@ export function RejectDialog({ report, onClose, onConfirm }: RejectDialogProps) 
       aria-modal="true"
       aria-labelledby="reject-dialog-title"
     >
-      <div className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
-        <h2 id="reject-dialog-title" className="text-lg font-semibold text-neutral-900">
+      <div className="w-full max-w-md rounded-t-2xl border border-hairline bg-surface p-5 shadow-xl sm:rounded-2xl">
+        <h2
+          id="reject-dialog-title"
+          className="font-display text-lg font-semibold text-ink"
+        >
           Rejeitar reporte
         </h2>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-ink-muted">
           {report.address_text} — {report.neighborhood}
         </p>
 
         <label className="mt-4 block">
-          <span className="text-sm font-medium text-neutral-700">Motivo da rejeição *</span>
+          <span className="font-display text-sm font-semibold text-ink">Motivo da rejeição *</span>
           <textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             rows={3}
             maxLength={MAX_REASON_LENGTH}
             placeholder="Ex.: a foto não mostra o problema na rua."
-            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 focus:border-neutral-900 focus:outline-none"
+            className="mt-1.5 w-full min-h-11 rounded-lg border border-control bg-surface px-3 py-2.5 text-base text-ink transition-colors placeholder:text-ink-muted focus:border-brand"
           />
         </label>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-ink-muted">
           {reason.trim().length}/{MAX_REASON_LENGTH}
         </p>
 
         {error && (
-          <p className="mt-2 text-sm text-red-600" role="alert">
+          <p className="mt-2 font-display text-sm font-semibold text-danger" role="alert">
             {error}
           </p>
         )}
@@ -75,7 +78,7 @@ export function RejectDialog({ report, onClose, onConfirm }: RejectDialogProps) 
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="flex-1 rounded-lg border border-neutral-300 px-4 py-2.5 font-medium text-neutral-700 disabled:opacity-60"
+            className="flex-1 min-h-11 rounded-lg border border-control bg-surface px-4 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-60"
           >
             Cancelar
           </button>
@@ -83,7 +86,7 @@ export function RejectDialog({ report, onClose, onConfirm }: RejectDialogProps) 
             type="button"
             onClick={() => void handleConfirm()}
             disabled={submitting}
-            className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 font-semibold text-white disabled:opacity-60"
+            className="flex-1 min-h-11 rounded-lg border border-danger bg-danger-bg px-4 py-2.5 font-display text-sm font-semibold text-danger transition-colors disabled:opacity-60"
           >
             {submitting ? "Rejeitando…" : "Rejeitar"}
           </button>

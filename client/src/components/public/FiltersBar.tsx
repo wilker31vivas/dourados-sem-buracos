@@ -1,3 +1,4 @@
+import type { NeighborhoodsStatus } from "../../hooks/useNeighborhoods.ts";
 import type { PublicReportStatus, Severity } from "../../services/reports.ts";
 
 // Filter state shared by the map and the list. Empty string means "all".
@@ -9,34 +10,52 @@ export type FiltersValue = {
 
 type FiltersBarProps = {
   neighborhoods: string[];
+  neighborhoodsStatus: NeighborhoodsStatus;
   neighborhoodsError: string | null;
+  onRetryNeighborhoods: () => void;
   value: FiltersValue;
   onChange: (value: FiltersValue) => void;
 };
 
+// Height is fixed at 44px (min-h-11) so every control meets the minimum
+// touch target on mobile; focus rings come from the global :focus-visible.
 const SELECT_CLASS =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none";
+  "w-full min-h-11 rounded-lg border border-control bg-surface px-3 py-2.5 font-display text-sm text-ink transition-colors hover:border-ink-muted focus:border-brand";
 
-export function FiltersBar({ neighborhoods, neighborhoodsError, value, onChange }: FiltersBarProps) {
+const LABEL_CLASS = "font-display text-xs font-semibold text-ink-muted";
+
+const SECONDARY_BUTTON_CLASS =
+  "inline-flex min-h-11 items-center rounded-lg border border-control bg-surface px-3 font-display text-xs font-semibold text-ink transition-colors hover:bg-paper";
+
+export function FiltersBar({
+  neighborhoods,
+  neighborhoodsStatus,
+  neighborhoodsError,
+  onRetryNeighborhoods,
+  value,
+  onChange,
+}: FiltersBarProps) {
   const isFiltered = value.neighborhood !== "" || value.severity !== "" || value.status !== "";
 
   return (
-    <section aria-label="Filtros" className="mb-3 rounded-xl border border-neutral-200 bg-white p-3">
+    <section
+      aria-label="Filtros"
+      className="mb-4 rounded-2xl border border-hairline bg-surface p-4"
+    >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
-          <label htmlFor="filter-neighborhood" className="text-xs font-medium text-neutral-600">
+          <label htmlFor="filter-neighborhood" className={LABEL_CLASS}>
             Bairro
           </label>
           <select
             id="filter-neighborhood"
             value={value.neighborhood}
             onChange={(event) => onChange({ ...value, neighborhood: event.target.value })}
-            disabled={neighborhoods.length === 0}
-            className={`mt-1 ${SELECT_CLASS}`}
+            disabled={neighborhoodsStatus !== "ok"}
+            className={`mt-1.5 ${SELECT_CLASS}`}
           >
             <option value="">
-              {neighborhoodsError ??
-                (neighborhoods.length === 0 ? "Carregando bairros…" : "Todos os bairros")}
+              {neighborhoodsStatus === "loading" ? "Carregando bairros…" : "Todos os bairros"}
             </option>
             {neighborhoods.map((name) => (
               <option key={name} value={name}>
@@ -44,10 +63,21 @@ export function FiltersBar({ neighborhoods, neighborhoodsError, value, onChange 
               </option>
             ))}
           </select>
+
+          {neighborhoodsStatus === "error" && (
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-danger" role="alert">
+                {neighborhoodsError}
+              </p>
+              <button type="button" onClick={onRetryNeighborhoods} className={SECONDARY_BUTTON_CLASS}>
+                Tentar novamente
+              </button>
+            </div>
+          )}
         </div>
 
         <div>
-          <label htmlFor="filter-severity" className="text-xs font-medium text-neutral-600">
+          <label htmlFor="filter-severity" className={LABEL_CLASS}>
             Gravidade
           </label>
           <select
@@ -56,7 +86,7 @@ export function FiltersBar({ neighborhoods, neighborhoodsError, value, onChange 
             onChange={(event) =>
               onChange({ ...value, severity: event.target.value as Severity | "" })
             }
-            className={`mt-1 ${SELECT_CLASS}`}
+            className={`mt-1.5 ${SELECT_CLASS}`}
           >
             <option value="">Todas</option>
             <option value="low">Leve</option>
@@ -66,7 +96,7 @@ export function FiltersBar({ neighborhoods, neighborhoodsError, value, onChange 
         </div>
 
         <div>
-          <label htmlFor="filter-status" className="text-xs font-medium text-neutral-600">
+          <label htmlFor="filter-status" className={LABEL_CLASS}>
             Situação
           </label>
           <select
@@ -75,7 +105,7 @@ export function FiltersBar({ neighborhoods, neighborhoodsError, value, onChange 
             onChange={(event) =>
               onChange({ ...value, status: event.target.value as PublicReportStatus | "" })
             }
-            className={`mt-1 ${SELECT_CLASS}`}
+            className={`mt-1.5 ${SELECT_CLASS}`}
           >
             <option value="">Todas</option>
             <option value="open">Em aberto</option>
@@ -88,7 +118,7 @@ export function FiltersBar({ neighborhoods, neighborhoodsError, value, onChange 
         <button
           type="button"
           onClick={() => onChange({ neighborhood: "", severity: "", status: "" })}
-          className="mt-2 text-sm font-medium text-neutral-600 underline"
+          className="mt-1 inline-flex min-h-11 items-center px-1 font-display text-sm font-semibold text-brand underline"
         >
           Limpar filtros
         </button>

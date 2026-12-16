@@ -20,6 +20,14 @@ type SubmitState =
   | { kind: "success" }
   | { kind: "error"; message: string };
 
+// Shared form vocabulary: 16px text keeps iOS from zooming on focus, 44px+
+// height keeps the touch targets legal, and the focus border follows the brand.
+const FIELD_CLASS =
+  "mt-1.5 w-full min-h-12 rounded-lg border border-control bg-surface px-3 py-3 text-base text-ink transition-colors placeholder:text-ink-muted focus:border-brand";
+const LABEL_CLASS = "font-display text-sm font-semibold text-ink";
+const ERROR_CLASS =
+  "rounded-lg border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger";
+
 export default function ReportCreatePage() {
   const [neighborhoods, setNeighborhoods] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -90,17 +98,22 @@ export default function ReportCreatePage() {
   if (submitState.kind === "success") {
     return (
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <p className="text-4xl">✅</p>
-        <h1 className="mt-3 text-2xl font-semibold text-neutral-900">
-          Reporte enviado!
-        </h1>
-        <p className="mt-3 text-neutral-700">
+        <span
+          aria-hidden="true"
+          className="flex size-14 items-center justify-center rounded-full bg-solved text-on-solved"
+        >
+          <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M5 12.5 10 17.5 19 7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-ink">Reporte enviado!</h1>
+        <p className="mt-3 text-ink-muted">
           Obrigado por ajudar. Seu reporte foi recebido e será analisado pela
           moderação antes de aparecer no mapa público.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-block rounded-lg bg-neutral-900 px-4 py-3 text-center font-medium text-white"
+          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-4 py-3 text-center font-display font-semibold text-on-brand transition-colors hover:bg-brand-strong"
         >
           Voltar ao início
         </Link>
@@ -110,14 +123,19 @@ export default function ReportCreatePage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-lg px-5 py-6">
-      <header className="mb-5 flex items-center justify-between">
+      <header className="mb-6 flex items-center justify-between">
         <div>
-          <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
+          <p className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
             Dourados, MS
           </p>
-          <h1 className="text-xl font-semibold text-neutral-900">Novo reporte</h1>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">
+            Novo reporte
+          </h1>
         </div>
-        <Link to="/" className="text-sm font-medium text-neutral-600 underline">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-ink-muted underline"
+        >
           Cancelar
         </Link>
       </header>
@@ -126,7 +144,7 @@ export default function ReportCreatePage() {
         <PhotoPicker photos={photos} onChange={setPhotos} />
 
         <div>
-          <label htmlFor="address" className="text-sm font-medium text-neutral-700">
+          <label htmlFor="address" className={LABEL_CLASS}>
             Endereço e ponto de referência *
           </label>
           <input
@@ -136,12 +154,12 @@ export default function ReportCreatePage() {
             onChange={(event) => setAddress(event.target.value)}
             placeholder="Ex.: Rua Andrés, frente à casa amarela nº 2"
             maxLength={300}
-            className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base focus:border-neutral-900 focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
         <div>
-          <label htmlFor="neighborhood" className="text-sm font-medium text-neutral-700">
+          <label htmlFor="neighborhood" className={LABEL_CLASS}>
             Bairro *
           </label>
           <select
@@ -149,7 +167,7 @@ export default function ReportCreatePage() {
             value={neighborhood}
             onChange={(event) => setNeighborhood(event.target.value)}
             disabled={neighborhoods.length === 0}
-            className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base focus:border-neutral-900 focus:outline-none"
+            className={FIELD_CLASS}
           >
             <option value="">
               {loadError ?? (neighborhoods.length === 0 ? "Carregando bairros…" : "Selecione…")}
@@ -163,15 +181,15 @@ export default function ReportCreatePage() {
         </div>
 
         <fieldset>
-          <legend className="text-sm font-medium text-neutral-700">Gravidade *</legend>
+          <legend className={LABEL_CLASS}>Gravidade *</legend>
           <div className="mt-1.5 grid grid-cols-3 gap-2">
             {SEVERITIES.map(({ value, label }) => (
               <label
                 key={value}
-                className={`flex cursor-pointer items-center justify-center rounded-lg border px-3 py-3 text-sm font-medium ${
+                className={`flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-3 py-3 font-display text-sm font-semibold transition-colors ${
                   severity === value
-                    ? "border-neutral-900 bg-neutral-900 text-white"
-                    : "border-neutral-300 bg-white text-neutral-700"
+                    ? "border-brand bg-brand text-on-brand"
+                    : "border-control bg-surface text-ink hover:bg-paper"
                 }`}
               >
                 <input
@@ -189,7 +207,7 @@ export default function ReportCreatePage() {
         </fieldset>
 
         <div>
-          <label htmlFor="description" className="text-sm font-medium text-neutral-700">
+          <label htmlFor="description" className={LABEL_CLASS}>
             Descrição (opcional)
           </label>
           <textarea
@@ -199,7 +217,7 @@ export default function ReportCreatePage() {
             placeholder="Detalhes: há quanto tempo, se há risco, etc."
             maxLength={1000}
             rows={3}
-            className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-3 text-base focus:border-neutral-900 focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
@@ -208,12 +226,12 @@ export default function ReportCreatePage() {
         <TurnstileField onTokenChange={setTurnstileToken} />
 
         {fieldError && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <p className={ERROR_CLASS} role="alert">
             {fieldError}
           </p>
         )}
         {submitState.kind === "error" && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <p className={ERROR_CLASS} role="alert">
             {submitState.message}
           </p>
         )}
@@ -221,7 +239,7 @@ export default function ReportCreatePage() {
         <button
           type="submit"
           disabled={submitState.kind === "submitting"}
-          className="w-full rounded-lg bg-neutral-900 px-4 py-4 text-base font-semibold text-white disabled:opacity-60"
+          className="min-h-14 w-full rounded-lg bg-brand px-4 py-4 font-display text-base font-semibold text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-60"
         >
           {submitState.kind === "submitting" ? "Enviando…" : "Enviar reporte"}
         </button>

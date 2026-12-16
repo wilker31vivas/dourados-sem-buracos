@@ -1,12 +1,15 @@
+import { getJson } from "./api.ts";
+
 export type HealthResponse = {
   status: "ok";
   postgis: string;
 };
 
-export async function getHealth(apiUrl: string): Promise<HealthResponse> {
-  const response = await fetch(`${apiUrl}/api/health`);
-  if (!response.ok) {
-    throw new Error(`Health check failed with status ${response.status}`);
-  }
-  return (await response.json()) as HealthResponse;
+// The footer indicator only cares that the API answers; the message is
+// replaced by the caller's own pt-BR text, so the fallback stays technical.
+export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
+  return getJson<HealthResponse>("/api/health", {
+    signal,
+    fallbackMessage: "Serviço indisponível.",
+  });
 }

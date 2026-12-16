@@ -1,18 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL, ApiError, getJson, type ApiErrorBody } from "./api.ts";
 
-export type ApiErrorBody = {
-  error: { code: string; message: string };
-};
-
-export class ApiError extends Error {
-  readonly code: string;
-
-  constructor(code: string, message: string) {
-    super(message);
-    this.name = "ApiError";
-    this.code = code;
-  }
-}
+// Re-exported so existing UI code keeps importing from this module.
+export { ApiError };
+export type { ApiErrorBody };
 
 export type CreateReportPayload = {
   address_text: string;
@@ -78,20 +68,13 @@ export type PublicReportsPage = {
 
 // Shared GET helper for the public API: parses the standard error envelope
 // and rethrows it as ApiError, like the admin service does.
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`);
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
-    throw new ApiError(
-      body?.error.code ?? "UNKNOWN_ERROR",
-      body?.error.message ?? "Não foi possível carregar os reportes. Tente novamente.",
-    );
-  }
-  return (await response.json()) as T;
-}
+const GET_OPTIONS = {
+  fallbackMessage: "Não foi possível carregar os reportes. Tente novamente.",
+};
 
 export async function listPublicReports(
   filters: PublicReportFilters = {},
+  signal?: AbortSignal,
 ): Promise<PublicReportsPage> {
   const params = new URLSearchParams();
   if (filters.neighborhood) params.set("neighborhood", filters.neighborhood);
@@ -102,12 +85,16 @@ export async function listPublicReports(
   if (filters.limit) params.set("limit", String(filters.limit));
 
   const query = params.toString();
-  return getJson<PublicReportsPage>(`/api/reports${query ? `?${query}` : ""}`);
+  return getJson<PublicReportsPage>(`/api/reports${query ? `?${query}` : ""}`, {
+    ...GET_OPTIONS,
+    signal,
+  });
 }
 
 export async function getPublicReport(id: string): Promise<PublicReport> {
   const { report } = await getJson<{ report: PublicReport }>(
     `/api/reports/${encodeURIComponent(id)}`,
+    GET_OPTIONS,
   );
   return report;
 }

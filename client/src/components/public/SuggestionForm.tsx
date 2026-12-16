@@ -75,12 +75,9 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
 
   if (phase === "sent") {
     return (
-      <section
-        className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4"
-        role="status"
-      >
-        <h2 className="text-sm font-semibold text-emerald-800">Obrigado!</h2>
-        <p className="mt-1 text-sm text-emerald-700">
+      <section className="mt-6 rounded-2xl bg-solved p-4 text-on-solved" role="status">
+        <h2 className="font-display text-sm font-semibold">Obrigado!</h2>
+        <p className="mt-1 text-sm text-on-solved/90">
           Sua sugestão foi enviada e aguarda verificação.
         </p>
       </section>
@@ -88,28 +85,30 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
   }
 
   return (
-    <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-4">
-      <h2 className="text-sm font-semibold text-neutral-900">Acho que já consertaram</h2>
-      <p className="mt-0.5 text-sm text-neutral-600">
+    <section className="mt-6 rounded-2xl border border-hairline bg-surface p-4">
+      <h2 className="font-display text-sm font-semibold text-ink">Acho que já consertaram</h2>
+      <p className="mt-0.5 text-sm text-ink-muted">
         Avisa se esse problema já foi resolvido. Um admin vai verificar antes de fechar o
         reporte.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-neutral-700">Comentário (opcional)</span>
+          <span className="font-display text-sm font-semibold text-ink-muted">
+            Comentário (opcional)
+          </span>
           <textarea
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             maxLength={500}
             rows={3}
             placeholder="Ex.: Eles asfaltaram a rua na terça-feira."
-            className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
+            className="rounded-lg border border-control bg-surface px-3 py-2.5 text-sm text-ink transition-colors placeholder:text-ink-muted focus:border-brand"
           />
         </label>
 
         <div>
-          <span className="text-sm font-medium text-neutral-700">Foto (opcional)</span>
+          <span className="font-display text-sm font-semibold text-ink-muted">Foto (opcional)</span>
 
           {photoPreview ? (
             <div className="relative mt-2 w-28">
@@ -122,7 +121,7 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
                 type="button"
                 onClick={removePhoto}
                 aria-label="Remover foto"
-                className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-neutral-900 text-sm text-white"
+                className="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-strong text-sm font-bold text-on-strong"
               >
                 ×
               </button>
@@ -132,9 +131,20 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={compressing}
-              className="mt-2 flex items-center gap-2 rounded-lg border-2 border-dashed border-neutral-300 px-3 py-2 text-sm text-neutral-500 active:bg-neutral-100 disabled:opacity-50"
+              className="mt-2 flex min-h-11 items-center gap-2 rounded-lg border-2 border-dashed border-control px-3 py-2 font-display text-sm font-semibold text-ink-muted transition-colors hover:bg-paper disabled:opacity-50"
             >
-              <span aria-hidden="true">📷</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              >
+                <path d="M3 8.5h3.5L8 6h8l1.5 2.5H21v10H3Z" />
+                <circle cx="12" cy="13" r="3.2" />
+              </svg>
               {compressing ? "Processando…" : "Adicionar foto"}
             </button>
           )}
@@ -149,7 +159,7 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
         </div>
 
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-danger" role="alert">
             {error}
           </p>
         )}
@@ -157,7 +167,7 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
         <button
           type="submit"
           disabled={phase === "sending" || compressing}
-          className="rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="min-h-12 rounded-lg bg-brand px-4 py-3 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-50"
         >
           {phase === "sending" ? "Enviando…" : "Enviar sugestão"}
         </button>

@@ -322,6 +322,7 @@ VITE_MAP_CENTER_LNG=-54.8056
 - [x] **Fase 3 — Moderación:** login admin + cola de pendientes + aprobar/rechazar/duplicado.
 - [x] **Fase 4 — Vista pública:** mapa, lista con filtros, detalle con contador de días.
 - [x] **Fase 5 — Solución:** sugerencias de "ya lo arreglaron" + marcar como solucionado.
+- [x] **Rediseño visual:** sistema de tokens en `@theme`, modo oscuro, tipografía Archivo (self-host), estados consistentes y mapa integrado a la paleta.
 - [ ] **Fase 6 — Producción:** deploy, dominio, política de privacidad, tests básicos.
 - [ ] **Fase 7 — Impacto:** estadísticas por barrio y exportar PDF.
 
@@ -333,6 +334,9 @@ VITE_MAP_CENTER_LNG=-54.8056
 - **Texto + pin en el mapa**: el texto da referencias humanas ("frente à casa amarela"); el pin permite mapa, estadísticas y detección de duplicados. Las coordenadas se guardan desde el día uno para no tener que migrar datos después.
 - **Sin cuentas para reportar**: reportar tiene que tomar menos de 30 segundos. El spam se controla con CAPTCHA, rate limiting y moderación.
 - **El contador de días abierto** es la métrica central: es lo que convierte la app en una herramienta de presión ciudadana.
+- **Tokens, no valores sueltos**: todos los colores viven como variables en `@theme` (`client/src/index.css`) con su versión `.dark`; los componentes solo usan utilidades semánticas (`bg-surface`, `text-ink`, `text-danger`…). Cambiar la paleta es editar un archivo, y cada par texto/fondo está verificado contra WCAG AA (≥ 4,5:1) en ambos temas.
+- **Modo oscuro con clase + script anti-flash**: `prefers-color-scheme` define el valor inicial, un botón en el header lo fuerza a claro/oscuro y la elección se guarda en `localStorage`; un script inline en `index.html` aplica `.dark` antes del primer pintado para que nunca se vea un destello blanco. Tailwind v4 no tiene `tailwind.config`, así que el variante `dark` se declara con `@custom-variant` sobre la clase.
+- **Una sola web font**: Archivo variable (~35 kB, self-host, `font-display: swap`) para títulos, cifras y etiquetas; el texto corrido queda en `system-ui`, que no descarga nada. Los números usan `tabular-nums` para que el contador no baile al actualizarse.
 
 ---
 
