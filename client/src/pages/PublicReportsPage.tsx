@@ -51,7 +51,7 @@ export default function PublicReportsPage() {
               Dourados, MS
             </p>
             <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              <Link to="/">Ruas de Dourados</Link>
+              <Link to="/">Dourados Sem Buracos</Link>
             </h1>
           </div>
           <ThemeToggle />
