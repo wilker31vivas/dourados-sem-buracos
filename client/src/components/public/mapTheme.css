@@ -1,37 +1,98 @@
-/* Leaflet theming for the "Cerrado" palette.
-   Imported right after leaflet/dist/leaflet.css in ReportMap.tsx, in the same
-   lazy chunk, so these rules come after Leaflet's and win ties without any
-   !important. Colour values live as tokens in index.css; this file only maps
-   them onto Leaflet's selectors. */
+/* Leaflet theming driven by the design tokens in index.css.
+   Imported right after leaflet/dist/leaflet.css in ReportMap.tsx and
+   MapPicker.tsx, so these rules come after Leaflet's and win ties without any
+   !important. This file only maps tokens onto Leaflet's selectors. */
 
 /* --- Basemap ------------------------------------------------------------ */
 .leaflet-container {
   background-color: var(--color-skeleton);
+  color: var(--color-foreground);
   font-family: var(--font-sans);
 }
 
-/* The tile layer alone is tinted (light: warm sepia; dark: dimmed), so the
+/* The tile layer alone is tinted (subtle in light, dimmed in dark), so the
    basemap belongs to the palette while markers keep their exact colours. */
 .leaflet-container .map-tiles {
   filter: var(--map-tile-filter);
 }
 
-/* Markers are drawn as SVG paths: in dark mode the ink ring would sink into
-   the dark tiles, so it is repainted to paper and the fills are lifted. */
-.dark .leaflet-container .leaflet-overlay-pane svg {
-  filter: brightness(1.5) saturate(1.05);
+/* --- Report pins -------------------------------------------------------- */
+/* divIcon wrapper: Leaflet gives it a transparent box; the SVG paints it. */
+.leaflet-container .map-pin-anchor {
+  background: transparent;
+  border: none;
 }
 
-.dark .leaflet-container .leaflet-overlay-pane svg path {
-  stroke: var(--color-paper);
+.leaflet-container .map-pin {
+  display: block;
+  width: 32px;
+  height: 42px;
+  overflow: visible;
+  /* Theme-aware outline: dark on light tiles, light on dark tiles, so every
+     pin stays separated from the basemap. */
+  --pin-outline: var(--color-inverse);
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+  transform-origin: 50% 100%;
+  transition: transform 120ms ease;
+}
+
+.leaflet-container .map-pin-anchor:hover .map-pin,
+.leaflet-container .map-pin-anchor:focus-visible .map-pin {
+  transform: scale(1.08);
+}
+
+.leaflet-container .map-pin__body {
+  fill: var(--pin-fill);
+  stroke: var(--pin-outline);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.leaflet-container .map-pin__glyph {
+  color: var(--pin-on);
+}
+
+/* Severity picks the fill and the matching on-* glyph token (AA verified). */
+.leaflet-container .map-pin--low {
+  --pin-fill: var(--color-sev-low);
+  --pin-on: var(--color-sev-low-on);
+}
+
+.leaflet-container .map-pin--medium {
+  --pin-fill: var(--color-sev-med);
+  --pin-on: var(--color-sev-med-on);
+}
+
+.leaflet-container .map-pin--high {
+  --pin-fill: var(--color-sev-high);
+  --pin-on: var(--color-sev-high-on);
+}
+
+/* Resolved reports keep their severity colour but get a dashed outline, like
+   the "atenuado con borde discontinuo" treatment from the spec. */
+.leaflet-container .map-pin--resolved .map-pin__body {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 2.5;
+}
+
+/* --- User location (geolocation button) --------------------------------- */
+.leaflet-container path.map-user-accuracy {
+  fill: var(--color-info);
+  stroke: var(--color-info);
+  stroke-opacity: 0.4;
+}
+
+.leaflet-container path.map-user-dot {
+  fill: var(--color-info);
+  stroke: var(--color-surface);
 }
 
 /* --- Zoom control (44px-class touch targets) ---------------------------- */
 .leaflet-container .leaflet-bar {
   overflow: hidden;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgb(31 26 21 / 0.15);
+  box-shadow: var(--shadow-card);
 }
 
 .leaflet-container .leaflet-bar a,
@@ -40,32 +101,33 @@
   height: 40px;
   line-height: 40px;
   background-color: var(--color-surface);
-  color: var(--color-ink);
+  color: var(--color-foreground);
   font-size: 20px;
-  border-bottom-color: var(--color-hairline);
+  border-bottom-color: var(--color-border);
 }
 
 .leaflet-container .leaflet-bar a:hover {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface-raised);
 }
 
 .leaflet-container .leaflet-bar a.leaflet-disabled {
   background-color: var(--color-surface);
-  color: var(--color-ink-muted);
+  color: var(--color-muted);
   opacity: 0.45;
 }
 
 /* --- Popups ------------------------------------------------------------- */
 .leaflet-container .leaflet-popup-content-wrapper {
   background-color: var(--color-surface);
-  color: var(--color-ink);
-  border-radius: 12px;
-  box-shadow: 0 6px 20px rgb(31 26 21 / 0.2);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
 }
 
 .leaflet-container .leaflet-popup-tip {
   background-color: var(--color-surface);
-  box-shadow: 0 6px 20px rgb(31 26 21 / 0.2);
+  box-shadow: var(--shadow-card);
 }
 
 .leaflet-container .leaflet-popup-content {
@@ -75,21 +137,21 @@
 }
 
 .leaflet-container .leaflet-popup-content-wrapper a {
-  color: var(--color-brand);
+  color: var(--color-primary);
   font-weight: 600;
 }
 
 .leaflet-container .leaflet-popup-content-wrapper a.leaflet-popup-close-button {
-  color: var(--color-ink-muted);
+  color: var(--color-muted);
 }
 
 /* --- Attribution -------------------------------------------------------- */
 .leaflet-container .leaflet-control-attribution {
   background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  color: var(--color-ink-muted);
+  color: var(--color-muted);
   font-size: 11px;
 }
 
 .leaflet-container .leaflet-control-attribution a {
-  color: var(--color-ink-muted);
+  color: var(--color-muted);
 }

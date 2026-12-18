@@ -5,6 +5,7 @@ import {
   countPublicReports,
   findPublicReportById,
   findPublicReports,
+  findPublicStats,
 } from "../repositories/publicReportRepository.js";
 import type { PublicReportRow } from "../repositories/publicReportRepository.js";
 
@@ -13,6 +14,7 @@ vi.mock("../repositories/publicReportRepository.js", () => ({
   countPublicReports: vi.fn(),
   findPublicReportById: vi.fn(),
   findPublicReports: vi.fn(),
+  findPublicStats: vi.fn(),
 }));
 
 const REPORT_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
@@ -152,6 +154,61 @@ describe("GET /api/reports (list)", () => {
     expect(serialized).not.toContain("foto ilegível");
     expect(res.body.reports[0]).not.toHaveProperty("reporter_contact");
     expect(res.body.reports[0]).not.toHaveProperty("rejection_reason");
+  });
+});
+
+describe("GET /api/stats", () => {
+  it("returns open, resolved, total and avg_open_days as numbers", async () => {
+    vi.mocked(findPublicStats).mockResolvedValue({
+      open: 12,
+      resolved: 63,
+      total: 75,
+      avg_open_days: 12,
+    });
+
+    const res = await request(app).get("/api/stats");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ open: 12, resolved: 63, total: 75, avg_open_days: 12 });
+    expect(findPublicStats).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns zeroed stats when the repository has no public reports", async () => {
+    vi.mocked(findPublicStats).mockResolvedValue({
+      open: 0,
+      resolved: 0,
+      total: 0,
+      avg_open_days: 0,
+    });
+
+    const res = await request(app).get("/api/stats");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ open: 0, resolved: 0, total: 0, avg_open_days: 0 });
+  });
+
+  it("normalizes unexpected repository values to non-negative integers", async () => {
+    vi.mocked(findPublicStats).mockResolvedValue({
+      open: -3,
+      resolved: Number.NaN,
+      total: 4.9,
+      avg_open_days: 7.8,
+    });
+
+    const res = await request(app).get("/api/stats");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ open: 0, resolved: 0, total: 4, avg_open_days: 7 });
+  });
+
+  it("uses the standard error envelope when the repository fails", async () => {
+    vi.mocked(findPublicStats).mockRejectedValue(new Error("db down"));
+
+    const res = await request(app).get("/api/stats");
+
+    expect(res.status).toBe(500);
+    expect(res.body.error.code).toBe("INTERNAL_ERROR");
+    expect(JSON.stringify(res.body)).not.toContain("db down");
   });
 });
 

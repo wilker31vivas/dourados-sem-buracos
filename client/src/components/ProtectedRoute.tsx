@@ -30,8 +30,8 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (state === "checking") {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <p className="font-display text-ink-muted" role="status">
+      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10 sm:px-6">
+        <p className="font-display text-muted" role="status">
           Verificando a sessão…
         </p>
       </main>
@@ -44,7 +44,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (state === "error") {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
+      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10 sm:px-6">
         <p className="font-display font-semibold text-danger" role="alert">
           Não foi possível verificar a sessão. Verifique se a API está no ar e tente novamente.
         </p>

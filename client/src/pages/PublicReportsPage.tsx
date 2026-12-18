@@ -1,25 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ThemeToggle } from "../components/ThemeToggle.tsx";
-import { FiltersBar, type FiltersValue } from "../components/public/FiltersBar.tsx";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  EMPTY_FILTERS,
+  FiltersBar,
+  hasActiveFilters,
+  toFiltersQuery,
+  type FiltersValue,
+} from "../components/public/FiltersBar.tsx";
+import { Hero } from "../components/public/Hero.tsx";
+import { LatestReports } from "../components/public/LatestReports.tsx";
 import { LazyReportMap } from "../components/public/LazyReportMap.tsx";
-import { OpenReportsCount } from "../components/public/OpenReportsCount.tsx";
-import { ReportsListView } from "../components/public/ReportsListView.tsx";
-import { ViewTabs, type ViewTab } from "../components/public/ViewTabs.tsx";
-import { useApiHealth } from "../hooks/useApiHealth.ts";
+import { StatsCards } from "../components/public/StatsCards.tsx";
 import { useNeighborhoods } from "../hooks/useNeighborhoods.ts";
-import { useOpenReportsCount } from "../hooks/useOpenReportsCount.ts";
-import { useReportsList } from "../hooks/useReportsList.ts";
 
 export default function PublicReportsPage() {
-  const [tab, setTab] = useState<ViewTab>("mapa");
-  const [filters, setFilters] = useState<FiltersValue>({
-    neighborhood: "",
-    severity: "",
-    status: "",
-  });
-  // The health check only runs once the disclosure is opened.
-  const [showApiStatus, setShowApiStatus] = useState(false);
+  const navigate = useNavigate();
+  const [filters, setFilters] = useState<FiltersValue>(EMPTY_FILTERS);
 
   const {
     neighborhoods,
@@ -27,122 +23,94 @@ export default function PublicReportsPage() {
     error: neighborhoodsError,
     reload: reloadNeighborhoods,
   } = useNeighborhoods();
-  const { count, status: countStatus } = useOpenReportsCount();
-  const { status: apiState, postgis } = useApiHealth(showApiStatus);
 
-  const list = useReportsList({
-    filters,
-    enabled: tab === "lista",
-  });
-
-  const hasFilters =
-    filters.neighborhood !== "" || filters.severity !== "" || filters.status !== "";
-
-  function clearFilters(): void {
-    setFilters({ neighborhood: "", severity: "", status: "" });
-  }
+  const listHref = `/lista${toFiltersQuery(filters)}`;
 
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-4 py-5">
-      <header className="mb-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
-              Dourados, MS
-            </p>
-            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              <Link to="/">Dourados Sem Buracos</Link>
-            </h1>
-          </div>
-          <ThemeToggle />
-        </div>
+    <main className="flex-1">
+      <Hero />
 
-        <p className="mt-3 max-w-2xl text-sm text-ink-muted sm:text-base">
-          Registro público de buracos e danos nas ruas. Todo reporte é verificado pela moderação
-          antes de aparecer no mapa.
-        </p>
-
-        {/* One primary action on the screen, plus the metric that justifies it. */}
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mx-auto w-full max-w-page px-4 py-6 sm:px-6">
+        {/* Two clear actions: report (primary, dark text on orange) and jump
+            straight to the map preview. Both keep a 48px touch height. */}
+        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-[1.2fr_1fr] sm:flex sm:items-center">
           <Link
             to="/reportar"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 py-3 font-display text-base font-semibold text-on-brand shadow-sm transition-colors hover:bg-brand-strong sm:w-auto"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-primary px-4 py-3 text-center font-display text-sm leading-tight font-semibold text-on-primary shadow-glow-primary transition-colors hover:bg-primary-hover sm:px-6 sm:text-base"
           >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="size-5"
+              className="size-5 shrink-0"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
+              strokeLinecap="round"
             >
               <circle cx="12" cy="12" r="9" />
-              <path d="M12 8v8M8 12h8" strokeLinecap="round" />
+              <path d="M12 8v8M8 12h8" />
             </svg>
             Reportar um problema
           </Link>
-          <OpenReportsCount count={count} status={countStatus} />
+          <a
+            href="#mapa"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-border-control bg-surface/60 px-4 py-3 font-display text-sm font-semibold text-foreground transition-colors hover:bg-surface-raised sm:px-6 sm:text-base"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            Ver no mapa
+          </a>
         </div>
-      </header>
 
-      <FiltersBar
-        neighborhoods={neighborhoods}
-        neighborhoodsStatus={neighborhoodsStatus}
-        neighborhoodsError={neighborhoodsError}
-        onRetryNeighborhoods={reloadNeighborhoods}
-        value={filters}
-        onChange={setFilters}
-      />
+        <StatsCards />
 
-      <ViewTabs value={tab} onChange={setTab} />
+        <div className="mt-6 scroll-mt-20" id="mapa">
+          <FiltersBar
+            neighborhoods={neighborhoods}
+            neighborhoodsStatus={neighborhoodsStatus}
+            neighborhoodsError={neighborhoodsError}
+            onRetryNeighborhoods={reloadNeighborhoods}
+            value={filters}
+            onChange={setFilters}
+          />
 
-      {/* Both panels stay mounted (hidden, not unmounted) so switching back
-          does not reload the basemap or lose the loaded list. */}
-      <div
-        role="tabpanel"
-        id="painel-mapa"
-        aria-labelledby="tab-mapa"
-        className={tab === "mapa" ? undefined : "hidden"}
-      >
-        <LazyReportMap
-          filters={{
-            neighborhood: filters.neighborhood || undefined,
-            severity: filters.severity || undefined,
-            status: filters.status || undefined,
-          }}
-          onShowList={() => setTab("lista")}
-        />
-      </div>
+          {/* Mobile: map then latest reports, stacked. Desktop: map ~60% on
+              the left, latest reports ~40% on the right. */}
+          <div className="mt-4 grid grid-cols-1 gap-5 sm:mt-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+            <section aria-labelledby="map-heading" className="min-w-0">
+              <h2 id="map-heading" className="sr-only">
+                Mapa dos reportes
+              </h2>
+              <LazyReportMap
+                filters={{
+                  neighborhood: filters.neighborhood || undefined,
+                  severity: filters.severity || undefined,
+                  status: filters.status || undefined,
+                }}
+                onShowList={() => navigate(listHref)}
+              />
+            </section>
 
-      <div
-        role="tabpanel"
-        id="painel-lista"
-        aria-labelledby="tab-lista"
-        className={tab === "lista" ? undefined : "hidden"}
-      >
-        <ReportsListView list={list} hasFilters={hasFilters} onClearFilters={clearFilters} />
-      </div>
-
-      <footer className="mt-8 border-t border-hairline pt-2 text-xs text-ink-muted">
-        <p>Feito por moradores de Dourados · Dados verificados pela moderação.</p>
-
-        <div className="flex flex-wrap items-center gap-x-6">
-          <Link to="/admin" className="inline-flex min-h-11 items-center underline">
-            Área de moderação
-          </Link>
-
-          {/* Technical detail on demand: it never interrupts the public read,
-              but stays one click away when something needs diagnosing. */}
-          <details onToggle={(event) => setShowApiStatus(event.currentTarget.open)}>
-            <summary className="cursor-pointer py-3.5 underline">Status da API</summary>
-            <p role="status" className="pb-2">
-              {apiState === "checking" && "Verificando a API…"}
-              {apiState === "ok" && `API disponível · PostGIS ${postgis}`}
-              {apiState === "error" && "API indisponível."}
-            </p>
-          </details>
+            <LatestReports
+              filters={filters}
+              hasFilters={hasActiveFilters(filters)}
+              onClearFilters={() => setFilters(EMPTY_FILTERS)}
+              seeAllHref={listHref}
+            />
+          </div>
         </div>
-      </footer>
+      </div>
     </main>
   );
 }

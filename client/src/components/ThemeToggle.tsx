@@ -23,7 +23,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(NEXT[theme])}
       aria-label={LABEL[theme]}
       title={LABEL[theme]}
-      className="inline-flex size-11 items-center justify-center rounded-full border border-control bg-surface text-ink transition-colors hover:bg-paper"
+      className="inline-flex size-11 items-center justify-center rounded-full border border-border-control bg-surface text-foreground transition-colors hover:bg-canvas"
     >
       <span aria-hidden="true" className="block size-5">
         {theme === "system" ? (

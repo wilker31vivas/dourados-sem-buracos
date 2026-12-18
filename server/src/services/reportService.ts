@@ -8,7 +8,9 @@ import {
   countPublicReports,
   findPublicReportById,
   findPublicReports,
+  findPublicStats,
   type PublicReportRow,
+  type PublicStats,
 } from "../repositories/publicReportRepository.js";
 import { neighborhoodExists } from "../repositories/neighborhoodRepository.js";
 import type { CreateReportInput, ListReportsQuery } from "../schemas/report.js";
@@ -138,6 +140,23 @@ export async function listPublicReports(query: ListReportsQuery): Promise<Public
     page: query.page,
     limit: query.limit,
     pages: Math.max(1, Math.ceil(total / query.limit)),
+  };
+}
+
+export type { PublicStats };
+
+// Defensive copy: the SQL already filters to open/resolved and floors the
+// average, and the service normalizes anything unexpected (negative/NaN) to
+// zero so the public DTO always carries non-negative integers.
+export async function getPublicStats(): Promise<PublicStats> {
+  const stats = await findPublicStats();
+  const toCount = (value: number): number =>
+    Number.isFinite(value) && value > 0 ? Math.trunc(value) : 0;
+  return {
+    open: toCount(stats.open),
+    resolved: toCount(stats.resolved),
+    total: toCount(stats.total),
+    avg_open_days: toCount(stats.avg_open_days),
   };
 }
 

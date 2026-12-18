@@ -80,25 +80,25 @@ export function MapPicker({ value, onChange }: MapPickerProps) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-display text-sm font-semibold text-ink">
+        <span className="font-display text-sm font-semibold text-foreground">
           Localização no mapa {value ? "" : "*"}
         </span>
         <button
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="min-h-11 rounded-lg border border-control bg-surface px-3 py-1.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-60"
+          className="min-h-11 rounded-control border border-border-control bg-surface-raised px-3 py-1.5 font-display text-sm font-semibold text-foreground transition-colors hover:bg-canvas disabled:opacity-60"
         >
           {locating ? "Localizando…" : "Usar minha localização"}
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-hairline">
+      <div className="overflow-hidden rounded-card border border-border">
         <MapContainer
           id="report-map"
           center={center}
           zoom={value ? 16 : 13}
-          className="h-64 w-full"
+          className="h-64 w-full sm:h-72"
           scrollWheelZoom={false}
         >
           <TileLayer
@@ -112,7 +112,7 @@ export function MapPicker({ value, onChange }: MapPickerProps) {
         </MapContainer>
       </div>
 
-      <p className="mt-1.5 text-sm text-ink-muted" role="status">
+      <p className="mt-1.5 text-sm text-muted" role="status">
         {value
           ? `Pin marcado: ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`
           : "Toque no mapa para marcar o ponto exato do problema."}

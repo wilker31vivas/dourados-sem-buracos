@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { PublicReportStatus, Severity } from "../../services/reports.ts";
 
-const SEVERITY_LABEL: Record<Severity, string> = {
+export const SEVERITY_LABEL: Record<Severity, string> = {
   low: "Leve",
   medium: "Moderado",
   high: "Grave",
@@ -21,14 +21,14 @@ const SEVERITY_ICON: Record<Severity, ReactNode> = {
   high: <path d="M5.5 2h5L14 5.5v5L10.5 14h-5L2 10.5v-5Z" strokeLinejoin="round" />,
 };
 
-const STATUS_LABEL: Record<PublicReportStatus, string> = {
+export const STATUS_LABEL: Record<PublicReportStatus, string> = {
   open: "Em aberto",
   resolved: "Resolvido",
 };
 
 const STATUS_CLASS: Record<PublicReportStatus, string> = {
   open: "border-open-fg/30 bg-open-bg text-open-fg",
-  resolved: "border-on-solved/30 bg-solved text-on-solved",
+  resolved: "border-success-fg/30 bg-success-bg text-success-fg",
 };
 
 const STATUS_ICON: Record<PublicReportStatus, ReactNode> = {
@@ -95,7 +95,7 @@ export function DaysOpenBadge({ days, status }: { days: number | null; status: P
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-display text-xs font-semibold ${
-        isOpen ? "bg-strong text-on-strong" : "border border-hairline bg-paper text-ink-muted"
+        isOpen ? "bg-inverse text-on-inverse" : "border border-border bg-canvas text-muted"
       }`}
     >
       <BadgeIcon>
@@ -103,7 +103,7 @@ export function DaysOpenBadge({ days, status }: { days: number | null; status: P
         <path d="M8 4.5V8l2.5 1.5" strokeLinecap="round" />
       </BadgeIcon>
       <span>{prefix}</span>
-      <span className={`text-sm font-bold tabular-nums ${isOpen ? "" : "text-solved"}`}>
+      <span className={`text-sm font-bold tabular-nums ${isOpen ? "" : "text-success-fg"}`}>
         {days}
       </span>
       <span>{days === 1 ? "dia" : "dias"}</span>

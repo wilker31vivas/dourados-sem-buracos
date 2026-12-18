@@ -14,7 +14,7 @@ type LazyReportMapProps = ReportMapProps & {
 };
 
 export function LazyReportMap({
-  fallbackClassName = "h-[60vh] min-h-72",
+  fallbackClassName = "h-64 sm:h-80 lg:h-[28rem]",
   ...mapProps
 }: LazyReportMapProps) {
   return (
@@ -22,7 +22,7 @@ export function LazyReportMap({
       fallback={
         <div
           role="status"
-          className={`overflow-hidden rounded-2xl border border-hairline bg-surface ${fallbackClassName}`}
+          className={`overflow-hidden rounded-hero border border-border bg-surface ${fallbackClassName}`}
         >
           <span className="sr-only">Carregando mapa…</span>
           <div aria-hidden="true" className="h-full w-full animate-pulse bg-skeleton" />

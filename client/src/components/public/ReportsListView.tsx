@@ -37,7 +37,7 @@ export function ReportsListView({ list, hasFilters, onClearFilters }: ReportsLis
       {status === "ok" && (
         <>
           {total > 0 && (
-            <p className="mb-3 text-sm text-ink-muted" role="status">
+            <p className="mb-3 text-sm text-muted" role="status">
               {total === 1 ? "1 reporte encontrado." : `${total} reportes encontrados.`}
             </p>
           )}
@@ -51,7 +51,7 @@ export function ReportsListView({ list, hasFilters, onClearFilters }: ReportsLis
                   <button
                     type="button"
                     onClick={onClearFilters}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-control bg-surface px-5 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper"
+                    className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-surface px-5 py-2.5 font-display text-sm font-semibold text-foreground transition-colors hover:bg-surface-raised"
                   >
                     Limpar filtros
                   </button>
@@ -64,7 +64,7 @@ export function ReportsListView({ list, hasFilters, onClearFilters }: ReportsLis
                 action={
                   <Link
                     to="/reportar"
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 py-2.5 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong"
+                    className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-5 py-2.5 font-display text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
                   >
                     Reportar um problema
                   </Link>
@@ -81,7 +81,7 @@ export function ReportsListView({ list, hasFilters, onClearFilters }: ReportsLis
 
           {loadMoreError && (
             <p
-              className="mt-3 rounded-lg border border-danger/40 bg-danger-bg px-3 py-2 font-display text-sm font-semibold text-danger"
+              className="mt-3 rounded-control border border-danger/40 bg-danger-bg px-3 py-2 font-display text-sm font-semibold text-danger"
               role="alert"
             >
               {loadMoreError}
@@ -93,7 +93,7 @@ export function ReportsListView({ list, hasFilters, onClearFilters }: ReportsLis
               type="button"
               onClick={loadMore}
               disabled={loadingMore}
-              className="mt-4 min-h-11 w-full rounded-lg border border-control bg-surface px-4 py-3 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-60"
+              className="mt-4 min-h-11 w-full rounded-control border border-border-control bg-surface px-4 py-3 font-display text-sm font-semibold text-foreground transition-colors hover:bg-surface-raised disabled:opacity-60"
             >
               {loadingMore ? "Carregando…" : "Carregar mais"}
             </button>

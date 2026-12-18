@@ -117,6 +117,47 @@ export async function countPublicReports(filters: ListReportsQuery): Promise<num
   return Number(result.rows[0]?.count ?? 0);
 }
 
+export type PublicStats = {
+  open: number;
+  resolved: number;
+  total: number;
+  avg_open_days: number;
+};
+
+// City-wide aggregates over public reports only (pending/rejected/duplicate
+// never count). avg_open_days is the mean age in whole days of the reports
+// that are still open: now() - approved_at, floored, 0 when there are none.
+export async function findPublicStats(): Promise<PublicStats> {
+  const result = await pool.query<{
+    open: string;
+    resolved: string;
+    total: string;
+    avg_open_days: string;
+  }>(
+    `SELECT
+       COUNT(*) FILTER (WHERE status = 'open') AS open,
+       COUNT(*) FILTER (WHERE status = 'resolved') AS resolved,
+       COUNT(*) AS total,
+       COALESCE(
+         FLOOR(
+           AVG(EXTRACT(EPOCH FROM (now() - approved_at)) / 86400)
+             FILTER (WHERE status = 'open')
+         ),
+         0
+       ) AS avg_open_days
+     FROM reports
+     WHERE status IN ('open', 'resolved')`,
+  );
+  const row = result.rows[0];
+  // COUNT(*) and AVG come back as strings/numeric from pg: normalize to ints.
+  return {
+    open: Number(row?.open ?? 0),
+    resolved: Number(row?.resolved ?? 0),
+    total: Number(row?.total ?? 0),
+    avg_open_days: Number(row?.avg_open_days ?? 0),
+  };
+}
+
 export async function findPublicReportById(id: string): Promise<PublicReportRow | null> {
   const result = await pool.query<PublicReportRow>(
     `${PUBLIC_REPORT_COLUMNS}

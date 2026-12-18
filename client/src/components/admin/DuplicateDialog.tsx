@@ -79,20 +79,20 @@ export function DuplicateDialog({
       aria-modal="true"
       aria-labelledby="duplicate-dialog-title"
     >
-      <div className="w-full max-w-md rounded-t-2xl border border-hairline bg-surface p-5 shadow-xl sm:rounded-2xl">
+      <div className="w-full max-w-md rounded-t-hero border border-border bg-surface p-5 shadow-card sm:rounded-hero sm:p-6">
         <h2
           id="duplicate-dialog-title"
-          className="font-display text-lg font-semibold text-ink"
+          className="font-display text-lg font-semibold text-foreground"
         >
           Marcar como duplicado
         </h2>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-1 text-sm text-muted">
           {report.address_text} — {report.neighborhood}
         </p>
 
         <div className="mt-4">
           {nearby === null && !loadError && (
-            <p className="text-sm text-ink-muted" role="status">
+            <p className="text-sm text-muted" role="status">
               Procurando reportes próximos…
             </p>
           )}
@@ -104,7 +104,7 @@ export function DuplicateDialog({
           )}
 
           {nearby !== null && nearby.length === 0 && (
-            <p className="text-sm text-ink-muted">
+            <p className="text-sm text-muted">
               Nenhum reporte aprovado a até 50 m deste. Use o campo abaixo para informar o
               reporte original.
             </p>
@@ -112,7 +112,7 @@ export function DuplicateDialog({
 
           {nearby !== null && nearby.length > 0 && (
             <fieldset>
-              <legend className="font-display text-sm font-semibold text-ink">
+              <legend className="font-display text-sm font-semibold text-foreground">
                 Reportes aprovados a até 50 m
               </legend>
               <div className="mt-2 flex max-h-48 flex-col gap-2 overflow-y-auto">
@@ -121,8 +121,10 @@ export function DuplicateDialog({
                   return (
                     <label
                       key={row.id}
-                      className={`flex min-h-11 items-start gap-2 rounded-lg border p-2.5 transition-colors ${
-                        checked ? "border-brand bg-paper" : "border-hairline"
+                      className={`flex min-h-11 items-start gap-2 rounded-control border p-2.5 transition-colors ${
+                        checked
+                          ? "border-primary bg-canvas"
+                          : "border-border-control bg-surface hover:bg-surface-raised"
                       }`}
                     >
                       <input
@@ -136,10 +138,10 @@ export function DuplicateDialog({
                         className="mt-1"
                       />
                       <span>
-                        <span className="block text-sm font-semibold text-ink">
+                        <span className="block text-sm font-semibold text-foreground">
                           {row.address_text}
                         </span>
-                        <span className="block text-xs text-ink-muted">
+                        <span className="block text-xs text-muted">
                           {row.neighborhood} · a {Math.round(row.distance_meters)} m
                         </span>
                       </span>
@@ -152,7 +154,7 @@ export function DuplicateDialog({
         </div>
 
         <label className="mt-4 block">
-          <span className="font-display text-sm font-semibold text-ink">
+          <span className="font-display text-sm font-semibold text-foreground">
             Ou cole o ID do reporte original
           </span>
           <input
@@ -162,12 +164,15 @@ export function DuplicateDialog({
             placeholder="ex.: 3f1a2b3c-4d5e-4f60-8712-131415161718"
             spellCheck={false}
             autoCapitalize="none"
-            className="mt-1.5 w-full min-h-11 rounded-lg border border-control bg-surface px-3 py-2.5 font-mono text-sm text-ink transition-colors placeholder:text-ink-muted focus:border-brand"
+            className="mt-1.5 w-full min-h-11 rounded-control border border-border-control bg-canvas px-3 py-2.5 font-mono text-sm text-foreground transition-colors placeholder:text-muted focus:border-primary"
           />
         </label>
 
         {error && (
-          <p className="mt-2 font-display text-sm font-semibold text-danger" role="alert">
+          <p
+            className="mt-2 rounded-control border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger"
+            role="alert"
+          >
             {error}
           </p>
         )}
@@ -177,7 +182,7 @@ export function DuplicateDialog({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="flex-1 min-h-11 rounded-lg border border-control bg-surface px-4 py-2.5 font-display text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-60"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-control border border-border-control bg-surface px-4 py-2.5 font-display text-sm font-semibold text-foreground transition-colors hover:bg-surface-raised disabled:opacity-60"
           >
             Cancelar
           </button>
@@ -185,7 +190,7 @@ export function DuplicateDialog({
             type="button"
             onClick={() => void handleConfirm()}
             disabled={submitting || !candidateIsValid}
-            className="flex-1 min-h-11 rounded-lg bg-brand px-4 py-2.5 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-50"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-control bg-primary px-4 py-2.5 font-display text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50"
           >
             {submitting ? "Marcando…" : "Marcar duplicado"}
           </button>

@@ -5,6 +5,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    // `npm run build` compiles src/tests into dist/tests; without this exclude
+    // a later `npm test` would run every suite twice (source + compiled copy).
+    exclude: ["**/node_modules/**", "**/dist/**"],
     env: {
       NODE_ENV: "test",
       DATABASE_URL:

@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createReportHandler,
   getReportDetailHandler,
+  getStatsHandler,
   listReportsHandler,
 } from "../controllers/reportController.js";
 import { createSuggestionHandler } from "../controllers/resolutionSuggestionController.js";
@@ -19,6 +20,7 @@ export const reportsRouter = Router();
 
 // Public reads: only open/resolved reports ever leave the database, so no
 // rate limiting is needed here (creation and login are the abuse targets).
+reportsRouter.get("/stats", getStatsHandler);
 reportsRouter.get("/reports", validate("query", listReportsQuerySchema), listReportsHandler);
 reportsRouter.get("/reports/:id", validate("params", reportIdParamsSchema), getReportDetailHandler);
 

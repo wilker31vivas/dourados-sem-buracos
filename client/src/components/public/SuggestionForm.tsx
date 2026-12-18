@@ -75,9 +75,9 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
 
   if (phase === "sent") {
     return (
-      <section className="mt-6 rounded-2xl bg-solved p-4 text-on-solved" role="status">
-        <h2 className="font-display text-sm font-semibold">Obrigado!</h2>
-        <p className="mt-1 text-sm text-on-solved/90">
+      <section className="mt-5 rounded-card bg-success p-4 text-on-success shadow-card sm:p-5" role="status">
+        <h2 className="font-display text-base font-semibold">Obrigado!</h2>
+        <p className="mt-1 text-sm text-on-success">
           Sua sugestão foi enviada e aguarda verificação.
         </p>
       </section>
@@ -85,16 +85,16 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-hairline bg-surface p-4">
-      <h2 className="font-display text-sm font-semibold text-ink">Acho que já consertaram</h2>
-      <p className="mt-0.5 text-sm text-ink-muted">
+    <section className="mt-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
+      <h2 className="font-display text-base font-semibold text-foreground">Acho que já consertaram</h2>
+      <p className="mt-0.5 text-sm text-muted">
         Avisa se esse problema já foi resolvido. Um admin vai verificar antes de fechar o
         reporte.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
         <label className="flex flex-col gap-1">
-          <span className="font-display text-sm font-semibold text-ink-muted">
+          <span className="font-display text-sm font-semibold text-muted">
             Comentário (opcional)
           </span>
           <textarea
@@ -103,25 +103,25 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
             maxLength={500}
             rows={3}
             placeholder="Ex.: Eles asfaltaram a rua na terça-feira."
-            className="rounded-lg border border-control bg-surface px-3 py-2.5 text-sm text-ink transition-colors placeholder:text-ink-muted focus:border-brand"
+            className="rounded-control border border-border-control bg-canvas px-3 py-2.5 text-base text-foreground transition-colors placeholder:text-muted focus:border-primary sm:text-sm"
           />
         </label>
 
         <div>
-          <span className="font-display text-sm font-semibold text-ink-muted">Foto (opcional)</span>
+          <span className="font-display text-sm font-semibold text-muted">Foto (opcional)</span>
 
           {photoPreview ? (
             <div className="relative mt-2 w-28">
               <img
                 src={photoPreview}
                 alt="Foto da solução"
-                className="aspect-square w-full rounded-lg object-cover"
+                className="aspect-square w-full rounded-control object-cover"
               />
               <button
                 type="button"
                 onClick={removePhoto}
                 aria-label="Remover foto"
-                className="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-strong text-sm font-bold text-on-strong"
+                className="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-inverse text-sm font-bold text-on-inverse"
               >
                 ×
               </button>
@@ -131,7 +131,7 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={compressing}
-              className="mt-2 flex min-h-11 items-center gap-2 rounded-lg border-2 border-dashed border-control px-3 py-2 font-display text-sm font-semibold text-ink-muted transition-colors hover:bg-paper disabled:opacity-50"
+              className="mt-2 flex min-h-11 items-center gap-2 rounded-control border-2 border-dashed border-border-control px-3 py-2 font-display text-sm font-semibold text-muted transition-colors hover:bg-surface-raised disabled:opacity-50"
             >
               <svg
                 aria-hidden="true"
@@ -159,7 +159,10 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
         </div>
 
         {error && (
-          <p className="text-sm text-danger" role="alert">
+          <p
+            className="rounded-control border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger"
+            role="alert"
+          >
             {error}
           </p>
         )}
@@ -167,7 +170,7 @@ export function SuggestionForm({ reportId }: { reportId: string }) {
         <button
           type="submit"
           disabled={phase === "sending" || compressing}
-          className="min-h-12 rounded-lg bg-brand px-4 py-3 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-50"
+          className="min-h-12 rounded-control bg-primary px-4 py-3 font-display text-sm font-semibold text-on-primary shadow-glow-primary transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
           {phase === "sending" ? "Enviando…" : "Enviar sugestão"}
         </button>

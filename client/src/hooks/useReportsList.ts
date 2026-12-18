@@ -16,8 +16,10 @@ type ReportsListFilters = {
 
 type UseReportsListOptions = {
   filters: ReportsListFilters;
-  // The list only fetches while its section is visible (e.g. the "lista" tab).
+  // The list only fetches while its section is visible.
   enabled?: boolean;
+  // Page size (e.g. 3 for the "Últimos relatos" preview on the home screen).
+  limit?: number;
 };
 
 export type ReportsListResult = {
@@ -41,6 +43,7 @@ const LOAD_MORE_ERROR = "Não foi possível carregar mais reportes. Tente novame
 export function useReportsList({
   filters,
   enabled = true,
+  limit,
 }: UseReportsListOptions): ReportsListResult {
   const [reports, setReports] = useState<PublicReport[]>([]);
   const [page, setPage] = useState(1);
@@ -71,6 +74,7 @@ export function useReportsList({
         severity: severity || undefined,
         status: statusFilter || undefined,
         page: 1,
+        limit,
       },
       controller.signal,
     )
@@ -89,7 +93,7 @@ export function useReportsList({
       });
 
     return () => controller.abort();
-  }, [enabled, neighborhood, severity, statusFilter, reloadKey]);
+  }, [enabled, neighborhood, severity, statusFilter, limit, reloadKey]);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -103,6 +107,7 @@ export function useReportsList({
       severity: severity || undefined,
       status: statusFilter || undefined,
       page: page + 1,
+      limit,
     })
       .then((result) => {
         setReports((previous) => [...previous, ...result.reports]);
@@ -115,7 +120,7 @@ export function useReportsList({
         setLoadMoreError(toErrorMessage(caught, LOAD_MORE_ERROR));
       })
       .finally(() => setLoadingMore(false));
-  }, [loadingMore, status, page, pages, neighborhood, severity, statusFilter]);
+  }, [loadingMore, status, page, pages, neighborhood, severity, statusFilter, limit]);
 
   return {
     reports,

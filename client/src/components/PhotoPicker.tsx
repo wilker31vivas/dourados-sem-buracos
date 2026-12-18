@@ -68,8 +68,8 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 
   return (
     <div>
-      <span className="font-display text-sm font-semibold text-ink">Fotos *</span>
-      <p className="mt-0.5 text-sm text-ink-muted">
+      <span className="font-display text-sm font-semibold text-foreground">Fotos *</span>
+      <p className="mt-0.5 text-sm text-muted">
         Até {MAX_PHOTOS} fotos, a primeira é a principal.
       </p>
 
@@ -79,13 +79,13 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
             <img
               src={URL.createObjectURL(photo)}
               alt={`Foto ${index + 1} do problema`}
-              className="aspect-square w-full rounded-lg object-cover"
+              className="aspect-square w-full rounded-control object-cover"
             />
             <button
               type="button"
               onClick={() => removePhoto(index)}
               aria-label={`Remover foto ${index + 1}`}
-              className="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-strong text-sm font-bold text-on-strong"
+              className="absolute -top-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-inverse text-sm font-bold text-on-inverse"
             >
               ×
             </button>
@@ -96,7 +96,7 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-control font-display text-ink-muted transition-colors hover:bg-paper disabled:opacity-50"
+            className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-control border-2 border-dashed border-border-control font-display text-muted transition-colors hover:bg-surface-raised disabled:opacity-50"
             disabled={compressing}
           >
             <svg

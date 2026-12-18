@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import {
   createReport,
   getPublicReport,
+  getPublicStats,
   listPublicReports,
   type CreateReportResult,
 } from "../services/reportService.js";
@@ -31,6 +32,18 @@ export async function listReportsHandler(
   try {
     const query = req.query as unknown as ListReportsQuery;
     res.status(200).json(await listPublicReports(query));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getStatsHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    res.status(200).json(await getPublicStats());
   } catch (error) {
     next(error);
   }

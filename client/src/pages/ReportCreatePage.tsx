@@ -21,12 +21,12 @@ type SubmitState =
   | { kind: "error"; message: string };
 
 // Shared form vocabulary: 16px text keeps iOS from zooming on focus, 44px+
-// height keeps the touch targets legal, and the focus border follows the brand.
+// height keeps the touch targets legal, and the focus border follows the primary.
 const FIELD_CLASS =
-  "mt-1.5 w-full min-h-12 rounded-lg border border-control bg-surface px-3 py-3 text-base text-ink transition-colors placeholder:text-ink-muted focus:border-brand";
-const LABEL_CLASS = "font-display text-sm font-semibold text-ink";
+  "mt-1.5 w-full min-h-12 rounded-control border border-border-control bg-canvas px-3 py-3 text-base text-foreground transition-colors placeholder:text-muted focus:border-primary";
+const LABEL_CLASS = "font-display text-sm font-semibold text-foreground";
 const ERROR_CLASS =
-  "rounded-lg border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger";
+  "rounded-control border border-danger/40 bg-danger-bg px-3 py-2.5 font-display text-sm font-semibold text-danger";
 
 export default function ReportCreatePage() {
   const [neighborhoods, setNeighborhoods] = useState<string[]>([]);
@@ -97,50 +97,67 @@ export default function ReportCreatePage() {
 
   if (submitState.kind === "success") {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-5 py-10">
-        <span
-          aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-full bg-solved text-on-solved"
-        >
-          <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <path d="M5 12.5 10 17.5 19 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <h1 className="mt-4 font-display text-2xl font-semibold text-ink">Reporte enviado!</h1>
-        <p className="mt-3 text-ink-muted">
-          Obrigado por ajudar. Seu reporte foi recebido e será analisado pela
-          moderação antes de aparecer no mapa público.
-        </p>
-        <Link
-          to="/"
-          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-4 py-3 text-center font-display font-semibold text-on-brand transition-colors hover:bg-brand-strong"
-        >
-          Voltar ao início
-        </Link>
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-10 sm:px-6">
+        <div className="rounded-hero border border-border bg-surface p-6 shadow-card sm:p-8">
+          <span
+            aria-hidden="true"
+            className="flex size-14 items-center justify-center rounded-full bg-success text-on-success"
+          >
+            <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M5 12.5 10 17.5 19 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground">
+            Reporte enviado!
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted">
+            Obrigado por ajudar. Seu reporte foi recebido e será analisado pela
+            moderação antes de aparecer no mapa público.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-control bg-primary px-4 py-3 text-center font-display font-semibold text-on-primary shadow-glow-primary transition-colors hover:bg-primary-hover"
+          >
+            Voltar ao início
+          </Link>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-lg px-5 py-6">
-      <header className="mb-6 flex items-center justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
-            Dourados, MS
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink">
-            Novo reporte
-          </h1>
-        </div>
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-ink-muted underline"
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
+      <Link
+        to="/"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control font-display text-sm font-semibold text-primary underline-offset-4 hover:underline"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-4 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          Cancelar
-        </Link>
-      </header>
+          <path d="M19 12H5M11 6l-6 6 6 6" />
+        </svg>
+        Voltar ao início
+      </Link>
 
-      <form onSubmit={(event) => void handleSubmit(event)} className="space-y-5">
+      <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        Novo reporte
+      </h1>
+      <p className="mt-2 text-sm text-muted sm:text-base">
+        Registre o problema com uma foto e o ponto no mapa. Seu reporte será analisado pela
+        moderação antes de aparecer publicamente.
+      </p>
+
+      <form
+        onSubmit={(event) => void handleSubmit(event)}
+        className="mt-5 space-y-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6"
+      >
         <PhotoPicker photos={photos} onChange={setPhotos} />
 
         <div>
@@ -186,10 +203,10 @@ export default function ReportCreatePage() {
             {SEVERITIES.map(({ value, label }) => (
               <label
                 key={value}
-                className={`flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-3 py-3 font-display text-sm font-semibold transition-colors ${
+                className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-3 py-3 font-display text-sm font-semibold transition-colors ${
                   severity === value
-                    ? "border-brand bg-brand text-on-brand"
-                    : "border-control bg-surface text-ink hover:bg-paper"
+                    ? "border-primary bg-primary text-on-primary"
+                    : "border-border-control bg-canvas text-foreground hover:bg-surface-raised"
                 }`}
               >
                 <input
@@ -239,7 +256,7 @@ export default function ReportCreatePage() {
         <button
           type="submit"
           disabled={submitState.kind === "submitting"}
-          className="min-h-14 w-full rounded-lg bg-brand px-4 py-4 font-display text-base font-semibold text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-60"
+          className="min-h-14 w-full rounded-control bg-primary px-4 py-4 font-display text-base font-semibold text-on-primary shadow-glow-primary transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {submitState.kind === "submitting" ? "Enviando…" : "Enviar reporte"}
         </button>

@@ -5,4 +5,9 @@ dist/
 .env.*.local
 .DS_Store
 .neon
-.env.local
+
+# Especificação interna do projeto, instruções de agentes e arquivos de teste locais
+docs/SPEC.md
+AGENTS.MD
+server/app.http
+docs/REVIEW-FRONTEND.md

@@ -29,96 +29,167 @@
     U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Design tokens ("Cerrado" palette). Every value below was checked against
-   WCAG AA: text pairs ≥ 4.5:1, control borders ≥ 3:1, in both themes. */
+/* Design tokens: single source of truth for the whole UI.
+   Light values live in @theme; the .dark block overrides the same names with
+   the mockup palette (near-black canvas, warm-dark cards, orange accent).
+   Every pair was verified against WCAG AA: text pairs >= 4.5:1, control
+   borders and solid markers >= 3:1, in both themes. */
 
-/* Basemap filter: warm sepia so the tiles sit inside the paper palette, and a
-   darker desaturated version at night. Applied to the tile layer only (see
-   mapTheme.css), never to markers or popups. */
+/* Basemap filter: light theme stays close to vanilla OSM with a soft warm
+   touch; dark theme dims and desaturates the tiles. Applied to the tile layer
+   only (see mapTheme.css), never to markers or popups. */
 :root {
-  --map-tile-filter: sepia(0.22) saturate(0.8) brightness(1.04) contrast(0.98);
+  --map-tile-filter: sepia(0.12) saturate(0.9) brightness(1.02) contrast(0.99);
 }
 
 .dark {
-  --map-tile-filter: grayscale(0.4) brightness(0.68) sepia(0.25) saturate(0.95);
+  --map-tile-filter: grayscale(0.55) brightness(0.62) sepia(0.18) saturate(1.1) contrast(1.05);
 }
 
 @theme {
+  /* Two families max: Archivo (display) + system-ui (body). */
   --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: "Archivo", system-ui, "Segoe UI", Roboto, sans-serif;
 
-  --color-paper: #f6f2ec;
+  /* Type scale (Tailwind's text-sm/base/xl remain available for dense UI). */
+  --text-display: clamp(2rem, 5.5vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 600;
+  --text-stat: 1.875rem;
+  --text-stat--line-height: 1.1;
+  --text-stat--font-weight: 700;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.5;
+
+  /* Radii: cards are generously rounded in the reference design. */
+  --radius-card: 1.25rem;
+  --radius-hero: 1.5rem;
+  --radius-control: 0.875rem;
+
+  /* Page container. */
+  --container-page: 72rem;
+
+  /* Surfaces and text (light theme). */
+  --color-canvas: #f5f4f1;
   --color-surface: #ffffff;
-  --color-ink: #1f1a15;
-  --color-ink-muted: #6b6157;
-  /* Decorative hairlines stay light on purpose (separation, not information);
-     --color-control is the one that carries UI contrast (≥3:1). */
-  --color-hairline: #e7dfd4;
-  --color-control: #8a7c6b;
+  --color-surface-raised: #f0eee9;
+  --color-foreground: #18181b;
+  --color-muted: #57575f;
+  /* Decorative hairlines are subtle on purpose; --color-border-control is the
+     token that carries UI contrast (>= 3:1). */
+  --color-border: #e3e0da;
+  --color-border-control: #6b6b76;
 
-  --color-brand: #c2410c;
-  --color-brand-strong: #9a3412;
-  --color-on-brand: #ffffff;
+  /* Brand: solid orange buttons always pair with white text in light theme
+     (5.6:1); --color-focus matches the link/ring contrast on canvas. */
+  --color-primary: #b83f09;
+  --color-primary-hover: #93320a;
+  --color-on-primary: #ffffff;
+  --color-focus: #b83f09;
 
-  --color-focus: #c2410c;
+  /* Inverted blocks (days-open counter, headline metrics). */
+  --color-inverse: #18181b;
+  --color-on-inverse: #f5f4f1;
 
-  /* Strong blocks (days-open counter, headline metrics). */
-  --color-strong: #1f1a15;
-  --color-on-strong: #f6f2ec;
+  /* Feedback. */
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fbe9e9;
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-fg: #166534;
+  --color-success-bg: #e6f4ea;
+  --color-info: #2563eb;
+  --color-info-fg: #1e40af;
+  --color-info-bg: #e7effe;
 
-  --color-solved: #145c43;
-  --color-on-solved: #ffffff;
-
+  /* Severity: solid colour for icons/map pins, tinted pair for badges. */
+  --color-sev-low: #15803d;
+  --color-sev-low-on: #ffffff;
   --color-sev-low-fg: #166534;
   --color-sev-low-bg: #e6f4ea;
+  --color-sev-med: #d97706;
+  --color-sev-med-on: #18181b;
   --color-sev-med-fg: #92400e;
   --color-sev-med-bg: #fbeedc;
+  --color-sev-high: #dc2626;
+  --color-sev-high-on: #ffffff;
   --color-sev-high-fg: #991b1b;
   --color-sev-high-bg: #fbe9e9;
 
-  --color-open-fg: #9a3412;
-  --color-open-bg: #fdede2;
+  /* Open status chip: neutral, so it never reads as a severity colour. */
+  --color-open-fg: #3f3f46;
+  --color-open-bg: #efefef;
 
-  --color-danger: #991b1b;
-  --color-danger-bg: #fbe9e9;
+  /* Hero copy sits over a dark photo scrim in both themes (the reference
+     design is dark), so these three stay fixed: white text, soft grey
+     subtitle and the bright mockup orange for the highlighted phrase. */
+  --color-hero-foreground: #f8f8f8;
+  --color-hero-muted: #e4e4e7;
+  --color-hero-accent: #fd892c;
 
-  --color-skeleton: #ebe4d9;
+  --color-skeleton: #e7e4df;
+
+  /* Subtle elevation: a light top highlight plus a soft drop shadow. */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 1px 2px rgb(24 24 27 / 0.06),
+    0 10px 28px rgb(24 24 27 / 0.07);
+  --shadow-glow-primary: 0 8px 24px rgb(184 63 9 / 0.24);
 }
 
-/* Same tokens, dark values. Unlayered so they override the @theme layer. */
+/* Same tokens, dark values (reference mockup). Unlayered so they override the
+   @theme layer. */
 .dark {
   color-scheme: dark;
-  --color-paper: #171310;
-  --color-surface: #221c17;
-  --color-ink: #f3ede5;
-  --color-ink-muted: #b3a79b;
-  --color-hairline: #3a312a;
-  --color-control: #8a7c6b;
+  --color-canvas: #0d0d0f;
+  --color-surface: #17171a;
+  --color-surface-raised: #1f1f23;
+  --color-foreground: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-border: #2a2a2e;
+  --color-border-control: #6e6e79;
 
-  --color-brand: #fb923c;
-  --color-brand-strong: #fdba74;
-  --color-on-brand: #1f1a15;
+  --color-primary: #f5821f;
+  --color-primary-hover: #ff9838;
+  --color-on-primary: #0d0d0f;
+  --color-focus: #f5821f;
 
-  --color-focus: #fb923c;
+  --color-inverse: #f4f4f5;
+  --color-on-inverse: #0d0d0f;
 
-  /* The metric block inverts to cream so it stays the loudest element. */
-  --color-strong: #f3ede5;
-  --color-on-strong: #171310;
+  --color-danger: #f87171;
+  --color-danger-bg: #3a1515;
+  --color-success: #22c55e;
+  --color-on-success: #0d0d0f;
+  --color-success-fg: #86efac;
+  --color-success-bg: #12301e;
+  --color-info: #4f8df5;
+  --color-info-fg: #93c5fd;
+  --color-info-bg: #14243f;
 
+  --color-sev-low: #22c55e;
+  --color-sev-low-on: #0d0d0f;
   --color-sev-low-fg: #86efac;
-  --color-sev-low-bg: #17301f;
+  --color-sev-low-bg: #12301e;
+  --color-sev-med: #fbbf24;
+  --color-sev-med-on: #0d0d0f;
   --color-sev-med-fg: #fcd34d;
-  --color-sev-med-bg: #3a2a12;
+  --color-sev-med-bg: #3a2a0e;
+  --color-sev-high: #ef4444;
+  --color-sev-high-on: #0d0d0f;
   --color-sev-high-fg: #fca5a5;
-  --color-sev-high-bg: #3a1717;
+  --color-sev-high-bg: #3a1515;
 
-  --color-open-fg: #fdba74;
-  --color-open-bg: #3a2416;
+  --color-open-fg: #e4e4e7;
+  --color-open-bg: #26262a;
 
-  --color-danger: #fca5a5;
-  --color-danger-bg: #3a1717;
+  --color-skeleton: #232327;
 
-  --color-skeleton: #2e261f;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 10px 30px rgb(0 0 0 / 0.35);
+  --shadow-glow-primary: 0 8px 24px rgb(245 130 31 / 0.22);
 }
 
 :root {
@@ -127,9 +198,49 @@
 
 body {
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-canvas);
+  color: var(--color-foreground);
   font-family: var(--font-sans);
+}
+
+/* Hero scrim: always a dark treatment over the photo, matching the mockup in
+   both themes. It is three composited layers:
+   1. a left-to-right black gradient behind the copy,
+   2. a bottom-up black gradient (mobile/tablet only) so the headline block,
+   3. a uniform 40% dark layer for the overall dark aesthetic.
+   Worst case (photo pixel pure white) behind the headline: white text
+   >= 11:1 and the orange accent >= 5:1 in both breakpoints. */
+.hero-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.55) 0%,
+      rgb(0 0 0 / 0.18) 45%,
+      rgb(0 0 0 / 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.15) 26%,
+      rgb(0 0 0 / 0.78) 46%,
+      rgb(0 0 0 / 0.92) 100%
+    ),
+    linear-gradient(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.4));
+}
+
+@media (min-width: 1024px) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.9) 0%,
+        rgb(0 0 0 / 0.86) 48%,
+        rgb(0 0 0 / 0.6) 62%,
+        rgb(0 0 0 / 0.2) 82%,
+        rgb(0 0 0 / 0.08) 100%
+      ),
+      linear-gradient(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.4));
+  }
 }
 
 /* Native form controls (checkboxes, radios, selects) pick up the brand color
@@ -137,14 +248,14 @@ body {
 input,
 select,
 textarea {
-  accent-color: var(--color-brand);
+  accent-color: var(--color-primary);
 }
 
 /* Keyboard focus must always be visible (WCAG 2.4.7). Declared outside any
    layer on purpose: unlayered rules beat Tailwind's layered utilities, so no
    `focus:outline-none` can hide it again. The 2px offset keeps the ring on
-   the page background, where the brand color reads at ~4.6:1 (light) and
-   ~8.2:1 (dark). */
+   the page background, where the brand color reads at 5.1:1 (light) and
+   7.5:1 (dark). */
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;

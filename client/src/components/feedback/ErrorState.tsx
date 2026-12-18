@@ -13,7 +13,7 @@ export function ErrorState({ message, onRetry, retryLabel = "Tentar novamente" }
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-danger/40 bg-danger-bg p-6 text-center"
+      className="rounded-card border border-danger/40 bg-danger-bg p-6 text-center"
     >
       <svg
         aria-hidden="true"
@@ -33,7 +33,7 @@ export function ErrorState({ message, onRetry, retryLabel = "Tentar novamente" }
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 py-2.5 font-display text-sm font-semibold text-on-brand transition-colors hover:bg-brand-strong"
+          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-5 py-2.5 font-display text-sm font-semibold text-on-primary shadow-glow-primary transition-colors hover:bg-primary-hover"
         >
           {retryLabel}
         </button>
