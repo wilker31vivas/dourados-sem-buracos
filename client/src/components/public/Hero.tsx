@@ -59,7 +59,7 @@ export function Hero() {
             Juntos por uma Dourados com <span className="text-hero-accent">ruas melhores!</span>
           </h1>
           <p className="mt-4 max-w-lg text-lead text-pretty text-hero-muted">
-            Registre buracos, acompanhe o andamento e cobre soluções.
+            Registro público de buracos e danos nas ruas de Dourados. Todo reporte é verificado pela moderação, fica visivel para a comunidade e ajuda a cobrar ação da prefeitura
           </p>
         </div>
       </div>
