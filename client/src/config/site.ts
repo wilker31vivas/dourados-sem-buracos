@@ -16,10 +16,12 @@ function isHttpUrl(value: string): boolean {
 
 const repoUrl = readEnv(import.meta.env.VITE_REPO_URL) || "https://github.com/wilker31vivas/dourados-sem-buracos";
 const rawLicense = readEnv(import.meta.env.VITE_LICENSE) || "MIT";
+const contactEmail =
+  readEnv(import.meta.env.VITE_CONTACT_EMAIL) || "contato.douradossemburacos@gmail.com";
 
 export const SITE = {
   name: readEnv(import.meta.env.VITE_APP_NAME) || "Dourados Sem Buracos",
-  contactEmail: readEnv(import.meta.env.VITE_CONTACT_EMAIL),
+  contactEmail,
   githubProfile: readEnv(import.meta.env.VITE_GITHUB_PROFILE) || "https://github.com/wilker31vivas",
   repoUrl,
   // "nenhuma" / "none" / empty means no license is mentioned in the footer.

@@ -3,14 +3,14 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9"
   },
   "scripts": {
-    "dev": "node --env-file=.env --env-file=../.env.local --import tsx --watch src/server.ts",
-    "start": "node --env-file=.env --env-file=../.env.local dist/server.js",
+    "dev": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local --import tsx --watch src/server.ts",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local dist/server.js",
     "build": "tsc",
-    "migrate": "node --env-file=.env --env-file=../.env.local --import tsx src/db/migrate.ts",
-    "seed:admin": "node --env-file=.env --env-file=../.env.local --import tsx src/scripts/seedAdmin.ts",
+    "migrate": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local --import tsx src/db/migrate.ts",
+    "seed:admin": "node --env-file-if-exists=.env --env-file-if-exists=../.env.local --import tsx src/scripts/seedAdmin.ts",
     "test": "vitest run"
   },
   "dependencies": {

@@ -71,21 +71,14 @@ export default function PrivacyPage() {
       <p className={P_CLASS}>
         Para pedir a correção ou a remoção de um reporte ou de dados, entre em contato:
       </p>
-      {SITE.contactEmail ? (
-        <p className={P_CLASS}>
-          <a
-            href={`mailto:${SITE.contactEmail}`}
-            className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2"
-          >
-            {SITE.contactEmail}
-          </a>
-        </p>
-      ) : (
-        <p className="mt-2 rounded-control border border-border bg-canvas px-3 py-2.5 text-sm text-foreground">
-          {/* TODO: definir VITE_CONTACT_EMAIL e publicar aqui o e-mail de contato. */}
-          TODO: informar o e-mail de contato para pedidos de correção ou remoção.
-        </p>
-      )}
+      <p className={P_CLASS}>
+        <a
+          href={`mailto:${SITE.contactEmail}`}
+          className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2"
+        >
+          {SITE.contactEmail}
+        </a>
+      </p>
       </article>
     </main>
   );

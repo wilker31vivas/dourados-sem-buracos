@@ -110,9 +110,9 @@ As migrações ficam em `server/src/db/migrations` e são aplicadas com `npm run
 
 ## 🚀 Como rodar localmente
 
-**Pré-requisitos:** Node.js 22 ou superior e um banco PostgreSQL com PostGIS (local, via Docker ou [Neon](https://neon.tech)).
+**Pré-requisitos:** Node.js 22.9 ou superior e um banco PostgreSQL com PostGIS (local, via Docker ou [Neon](https://neon.tech)).
 
-> Os scripts do backend carregam dois arquivos de ambiente: `server/.env` e `../.env.local`. Se você usar PostgreSQL local/Docker, crie um `.env.local` vazio na raiz do projeto. Com Neon, o CLI gera esse arquivo automaticamente. Ambos são ignorados pelo Git — nunca commite seus `.env`.
+> Os scripts do backend carregam, **se existirem**, `server/.env` e `../.env.local` (via `--env-file-if-exists`). Em produção as variáveis vêm do painel do provedor e os arquivos podem não existir. Com Neon, o CLI gera o `.env.local` automaticamente. Ambos são ignorados pelo Git — nunca commite seus `.env`.
 
 ### 1. Banco de dados
 
@@ -178,6 +178,38 @@ curl http://localhost:3000/api/health
 ```
 
 Se a API e o PostGIS estiverem ok, a resposta será `{ "status": "ok", "postgis": "..." }`.
+
+---
+
+## ☁️ Deploy em produção
+
+O projeto foi preparado para rodar em PaaS (Render, Railway, Fly etc.) com frontend estático (Cloudflare Pages, Vercel, Netlify) e banco gerenciado com PostGIS (Neon).
+
+### Backend (serviço Node persistente)
+
+- **Build:** `npm install --include=dev && npm run build` — as ferramentas de build e migração (`tsc`, `tsx`) estão em `devDependencies`; use `--include=dev` caso o provedor defina `NODE_ENV=production` durante a instalação.
+- **Start:** `npm start` (roda `dist/server.js`; os arquivos `.env` são opcionais).
+- **Node:** 22.9 ou superior.
+- **Variáveis obrigatórias no painel:** `DATABASE_URL`, `PORT` (normalmente injetada pelo host), `CLIENT_URL`, `SESSION_SECRET`, `NODE_ENV=production`.
+- **Variáveis recomendadas:** `DATABASE_URL_UNPOOLED` (conexão direta do Neon para migrações), `TRUST_PROXY` (padrão `1`; use `2` se houver Cloudflare proxyando a API além do proxy do PaaS), `CLOUDINARY_*` e `TURNSTILE_SECRET_KEY` (chaves reais de produção).
+- **`CLIENT_URL`** deve listar apenas as origens exatas do frontend, sem barra final (ex.: `https://www.seudominio.com.br`).
+- **Cookies e subdomínios:** a sessão do admin usa cookie `SameSite=Lax`. Frontend e API precisam ser **same-site** — por exemplo `https://www.seudominio.com.br` e `https://api.seudominio.com.br`. Não use hosts gratuitos diferentes (ex.: `app.vercel.app` + `api.onrender.com`), pois o navegador não envia a cookie e o login do admin falha.
+- **Migrações e admin:** rode `npm run migrate` e `npm run seed:admin` uma vez apontando para o banco de produção (com senha forte). A migração cria também a tabela `session`.
+- **HTTPS:** obrigatório — com `NODE_ENV=production` a cookie de sessão recebe `Secure` e só trafega por HTTPS.
+
+### Frontend (build estático)
+
+- **Build:** `npm run build` — saída em `client/dist`.
+- **Variáveis de build (definidas antes do build, pois o Vite as embute no bundle):** `VITE_API_URL=https://api.seudominio.com.br`, `VITE_TURNSTILE_SITE_KEY` (chave de produção) e os dados públicos de `client/.env.example`.
+- **Fallback SPA:** `client/public/_redirects` (`/* /index.html 200`) já cobre Cloudflare Pages e Netlify. Na Vercel, configure um rewrite de `/(.*)` para `/index.html`.
+- **Turnstile:** cadastre o domínio do frontend no widget do Cloudflare; a chave de teste nunca deve ir para produção.
+
+### Checklist de verificação pós-deploy
+
+- `GET https://api.seudominio.com.br/api/health` retorna `status: "ok"`.
+- Um reporte criado pelo celular entra como pendente e não aparece nas rotas públicas.
+- Login do admin funciona via HTTPS entre o domínio do frontend e o da API.
+- Fotos enviadas não têm EXIF e a criação de reportes é limitada por IP.
 
 ---
 

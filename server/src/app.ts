@@ -11,6 +11,11 @@ import { reportsRouter } from "./routes/reports.js";
 
 export const app = express();
 
+// Behind a PaaS reverse proxy, without this req.ip is the proxy address and
+// express-rate-limit rejects the X-Forwarded-For header it does not trust.
+// A numeric hop count (never `true`) keeps X-Forwarded-For from being spoofed.
+app.set("trust proxy", env.trustProxy);
+
 app.use(helmet());
 app.use(
   cors({
