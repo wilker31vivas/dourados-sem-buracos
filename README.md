@@ -187,7 +187,7 @@ Arquitetura de produção (planos gratuitos, exceto o domínio):
 
 | Camada | Serviço | Endereço |
 |---|---|---|
-| Frontend | Cloudflare Pages | `https://douradossemburacos.com.br` e `https://www.douradossemburacos.com.br` |
+| Frontend | Cloudflare Workers (Workers Builds) | `https://douradossemburacos.com.br` e `https://www.douradossemburacos.com.br` |
 | API | Render (Web Service definido em `render.yaml`) | `https://api.douradossemburacos.com.br` |
 | Banco | Neon (projeto `rua-de-dourados`, rama `production`) | — |
 | Fotos | Cloudinary | pastas `ruas-de-dourados/*` |
@@ -207,7 +207,7 @@ A API em produção recebe duas URLs copiadas do painel do Neon (rama `productio
 
 1. Registre `douradossemburacos.com.br` no [Registro.br](https://registro.br).
 2. Adicione o domínio ao Cloudflare (plano free) e troque os nameservers no Registro.br pelos dois que o Cloudflare informar.
-3. Os registros do frontend (`douradossemburacos.com.br` e `www`) são criados automaticamente ao conectar os domínios no Cloudflare Pages.
+3. Os registros do frontend (`douradossemburacos.com.br` e `www`) são criados automaticamente ao adicionar os domínios personalizados no Worker do frontend.
 4. Para a API, crie no Cloudflare DNS um registro `CNAME`:
    - Nome: `api`
    - Destino: o valor `...onrender.com` exibido em Render → Settings → Custom Domains
@@ -228,24 +228,25 @@ A API em produção recebe duas URLs copiadas do painel do Neon (rama `productio
 
 Para outros provedores (Railway, Fly, VPS), use as variáveis de [`server/.env.example`](server/.env.example) com build `npm install --include=dev && npm run build`, start `npm start` e health check `GET /api/health`.
 
-### 3. Frontend no Cloudflare Pages
+### 3. Frontend no Cloudflare Workers (Workers Builds)
 
-1. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git** e selecione o repositório.
+1. Cloudflare Dashboard → **Workers & Pages → Create → Workers → Connect to Git** (importar repositório) e selecione o repositório.
 2. Configuração de build:
    - Root directory: `client`
    - Build command: `npm run build`
-   - Output directory: `dist`
+   - Deploy command: `npx wrangler deploy`
    - Environment variable: `NODE_VERSION=22` (mínimo 22.12 para o Vite 8)
-3. Variáveis de ambiente de produção (o Vite as embute no bundle durante o build; se mudarem, refaça o deploy):
+3. O arquivo [`client/wrangler.jsonc`](client/wrangler.jsonc) publica `./dist` como assets estáticos e define `not_found_handling: single-page-application`, que é o fallback de rotas SPA (ex.: abrir `/reportes/123` direto). Não use `_redirects` com `/* /index.html 200` no Workers: ele é recusado por loop infinito.
+4. Variáveis de ambiente de produção (o Vite as embute no bundle durante o build; se mudarem, refaça o deploy):
    - `VITE_API_URL=https://api.douradossemburacos.com.br`
    - `VITE_TURNSTILE_SITE_KEY`: site key do widget de produção do Turnstile
    - Opcionais públicos em [`client/.env.example`](client/.env.example) — os padrões atuais já correspondem ao projeto.
-4. Em **Custom domains**, adicione `douradossemburacos.com.br` e `www.douradossemburacos.com.br`.
-5. O fallback de rotas SPA (ex.: abrir `/reportes/123` direto) vem de `client/public/_redirects`. Na Vercel, configure um rewrite de `/(.*)` para `/index.html`.
+5. Em **Settings → Domains & Routes → Add custom domain**, adicione `douradossemburacos.com.br` e `www.douradossemburacos.com.br`.
+6. Na Vercel ou em outro host estático, configure um rewrite de `/(.*)` para `/index.html`.
 
 ### 4. Turnstile e Cloudinary de produção
 
-- **Turnstile:** crie um widget no Cloudflare com os hostnames `douradossemburacos.com.br` e `www.douradossemburacos.com.br`. A **site key** vai para o Cloudflare Pages; a **secret key** vai apenas para o Render. Nunca use as chaves de teste em produção.
+- **Turnstile:** crie um widget no Cloudflare com os hostnames `douradossemburacos.com.br` e `www.douradossemburacos.com.br`. A **site key** vai para o Worker do frontend; a **secret key** vai apenas para o Render. Nunca use as chaves de teste em produção.
 - **Cloudinary:** use as credenciais de produção (podem ser as mesmas do ambiente de desenvolvimento ou uma conta separada). Elas ficam somente no Render; o frontend nunca recebe o `API_SECRET`.
 
 ### 5. Migrações e admin de produção

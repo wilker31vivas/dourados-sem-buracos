@@ -1,3 +1,0 @@
-# SPA fallback for static hosts (Cloudflare Pages, Netlify): every unknown
-# path is served index.html so React Router handles deep links like /reportes/123.
-/* /index.html 200
