@@ -1,0 +1,40 @@
+# Render Blueprint for the production API.
+# Dashboard: New -> Blueprint -> select this repository.
+# Variables marked `sync: false` are prompted once during creation and are
+# never stored in the repository.
+services:
+  - type: web
+    name: dourados-sem-buracos-api
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: server
+    buildCommand: "npm install --include=dev && npm run build"
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # One reverse proxy (Render). Raise to 2 if Cloudflare proxies the API.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_URL
+        value: "https://douradossemburacos.com.br,https://www.douradossemburacos.com.br"
+      # Connection strings from the Neon "production" branch.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

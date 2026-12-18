@@ -110,7 +110,7 @@ As migrações ficam em `server/src/db/migrations` e são aplicadas com `npm run
 
 ## 🚀 Como rodar localmente
 
-**Pré-requisitos:** Node.js 22.9 ou superior e um banco PostgreSQL com PostGIS (local, via Docker ou [Neon](https://neon.tech)).
+**Pré-requisitos:** Node.js 22.12 ou superior e um banco PostgreSQL com PostGIS (local, via Docker ou [Neon](https://neon.tech)).
 
 > Os scripts do backend carregam, **se existirem**, `server/.env` e `../.env.local` (via `--env-file-if-exists`). Em produção as variáveis vêm do painel do provedor e os arquivos podem não existir. Com Neon, o CLI gera o `.env.local` automaticamente. Ambos são ignorados pelo Git — nunca commite seus `.env`.
 
@@ -183,33 +183,92 @@ Se a API e o PostGIS estiverem ok, a resposta será `{ "status": "ok", "postgis"
 
 ## ☁️ Deploy em produção
 
-O projeto foi preparado para rodar em PaaS (Render, Railway, Fly etc.) com frontend estático (Cloudflare Pages, Vercel, Netlify) e banco gerenciado com PostGIS (Neon).
+Arquitetura de produção (planos gratuitos, exceto o domínio):
 
-### Backend (serviço Node persistente)
+| Camada | Serviço | Endereço |
+|---|---|---|
+| Frontend | Cloudflare Pages | `https://douradossemburacos.com.br` e `https://www.douradossemburacos.com.br` |
+| API | Render (Web Service definido em `render.yaml`) | `https://api.douradossemburacos.com.br` |
+| Banco | Neon (projeto `rua-de-dourados`, rama `production`) | — |
+| Fotos | Cloudinary | pastas `ruas-de-dourados/*` |
+| Anti-spam | Cloudflare Turnstile | widget de produção |
+| DNS | Cloudflare | nameservers configurados no Registro.br |
 
-- **Build:** `npm install --include=dev && npm run build` — as ferramentas de build e migração (`tsc`, `tsx`) estão em `devDependencies`; use `--include=dev` caso o provedor defina `NODE_ENV=production` durante a instalação.
-- **Start:** `npm start` (roda `dist/server.js`; os arquivos `.env` são opcionais).
-- **Node:** 22.9 ou superior.
-- **Variáveis obrigatórias no painel:** `DATABASE_URL`, `PORT` (normalmente injetada pelo host), `CLIENT_URL`, `SESSION_SECRET`, `NODE_ENV=production`.
-- **Variáveis recomendadas:** `DATABASE_URL_UNPOOLED` (conexão direta do Neon para migrações), `TRUST_PROXY` (padrão `1`; use `2` se houver Cloudflare proxyando a API além do proxy do PaaS), `CLOUDINARY_*` e `TURNSTILE_SECRET_KEY` (chaves reais de produção).
-- **`CLIENT_URL`** deve listar apenas as origens exatas do frontend, sem barra final (ex.: `https://www.seudominio.com.br`).
-- **Cookies e subdomínios:** a sessão do admin usa cookie `SameSite=Lax`. Frontend e API precisam ser **same-site** — por exemplo `https://www.seudominio.com.br` e `https://api.seudominio.com.br`. Não use hosts gratuitos diferentes (ex.: `app.vercel.app` + `api.onrender.com`), pois o navegador não envia a cookie e o login do admin falha.
-- **Migrações e admin:** rode `npm run migrate` e `npm run seed:admin` uma vez apontando para o banco de produção (com senha forte). A migração cria também a tabela `session`.
-- **HTTPS:** obrigatório — com `NODE_ENV=production` a cookie de sessão recebe `Secure` e só trafega por HTTPS.
+### Banco de dados (Neon)
 
-### Frontend (build estático)
+O projeto `rua-de-dourados` (região `aws-sa-east-1`) tem duas ramas:
 
-- **Build:** `npm run build` — saída em `client/dist`.
-- **Variáveis de build (definidas antes do build, pois o Vite as embute no bundle):** `VITE_API_URL=https://api.seudominio.com.br`, `VITE_TURNSTILE_SITE_KEY` (chave de produção) e os dados públicos de `client/.env.example`.
-- **Fallback SPA:** `client/public/_redirects` (`/* /index.html 200`) já cobre Cloudflare Pages e Netlify. Na Vercel, configure um rewrite de `/(.*)` para `/index.html`.
-- **Turnstile:** cadastre o domínio do frontend no widget do Cloudflare; a chave de teste nunca deve ir para produção.
+- `production` (default): usada apenas pela API em produção. Tem as 4 migrações aplicadas e os 145 bairros; não contém admin nem sessão de desenvolvimento.
+- `development`: usada no desenvolvimento local (`../.env.local` aponta para ela).
+
+A API em produção recebe duas URLs copiadas do painel do Neon (rama `production`): `DATABASE_URL` (conexão **pooled**, host com `-pooler`) e `DATABASE_URL_UNPOOLED` (conexão **direta**, usada pelas migrações).
+
+### 1. Domínio e DNS
+
+1. Registre `douradossemburacos.com.br` no [Registro.br](https://registro.br).
+2. Adicione o domínio ao Cloudflare (plano free) e troque os nameservers no Registro.br pelos dois que o Cloudflare informar.
+3. Os registros do frontend (`douradossemburacos.com.br` e `www`) são criados automaticamente ao conectar os domínios no Cloudflare Pages.
+4. Para a API, crie no Cloudflare DNS um registro `CNAME`:
+   - Nome: `api`
+   - Destino: o valor `...onrender.com` exibido em Render → Settings → Custom Domains
+   - Proxy: **DNS only** (nuvem cinza). O TLS fica no Render e `TRUST_PROXY=1` continua correto. Se ativar o proxy do Cloudflare, use `TRUST_PROXY=2` e SSL mode `Full (strict)`.
+
+### 2. Backend no Render (Blueprint)
+
+1. Render Dashboard → **New → Blueprint** → conecte o repositório `wilker31vivas/dourados-sem-buracos`. O `render.yaml` da raiz cria o serviço `dourados-sem-buracos-api` (plano free, região Ohio, root `server`, health check `/api/health`).
+2. No primeiro deploy o Render pede os valores das variáveis `sync: false`:
+   - `DATABASE_URL`: connection string **pooled** da rama `production` do Neon.
+   - `DATABASE_URL_UNPOOLED`: connection string **direta** da rama `production` do Neon.
+   - `SESSION_SECRET`: gere um valor novo com `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: credenciais de produção do Cloudinary.
+   - `TURNSTILE_SECRET_KEY`: secret key do widget de produção do Turnstile.
+3. O Blueprint já fixa `NODE_ENV=production`, `NODE_VERSION=22`, `TRUST_PROXY=1` e `CLIENT_URL=https://douradossemburacos.com.br,https://www.douradossemburacos.com.br`. O `PORT` é injetado pelo Render.
+4. Depois do deploy: **Settings → Custom Domains → `api.douradossemburacos.com.br`** e cadastre no Cloudflare o `CNAME` `api` com o destino informado pelo Render.
+5. O plano free hiberna após ~15 min sem tráfego; a primeira requisição depois disso leva 30–60 s. Para remover o cold start, mude o serviço para um plano pago — sem mudar código nem DNS.
+
+Para outros provedores (Railway, Fly, VPS), use as variáveis de [`server/.env.example`](server/.env.example) com build `npm install --include=dev && npm run build`, start `npm start` e health check `GET /api/health`.
+
+### 3. Frontend no Cloudflare Pages
+
+1. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git** e selecione o repositório.
+2. Configuração de build:
+   - Root directory: `client`
+   - Build command: `npm run build`
+   - Output directory: `dist`
+   - Environment variable: `NODE_VERSION=22` (mínimo 22.12 para o Vite 8)
+3. Variáveis de ambiente de produção (o Vite as embute no bundle durante o build; se mudarem, refaça o deploy):
+   - `VITE_API_URL=https://api.douradossemburacos.com.br`
+   - `VITE_TURNSTILE_SITE_KEY`: site key do widget de produção do Turnstile
+   - Opcionais públicos em [`client/.env.example`](client/.env.example) — os padrões atuais já correspondem ao projeto.
+4. Em **Custom domains**, adicione `douradossemburacos.com.br` e `www.douradossemburacos.com.br`.
+5. O fallback de rotas SPA (ex.: abrir `/reportes/123` direto) vem de `client/public/_redirects`. Na Vercel, configure um rewrite de `/(.*)` para `/index.html`.
+
+### 4. Turnstile e Cloudinary de produção
+
+- **Turnstile:** crie um widget no Cloudflare com os hostnames `douradossemburacos.com.br` e `www.douradossemburacos.com.br`. A **site key** vai para o Cloudflare Pages; a **secret key** vai apenas para o Render. Nunca use as chaves de teste em produção.
+- **Cloudinary:** use as credenciais de produção (podem ser as mesmas do ambiente de desenvolvimento ou uma conta separada). Elas ficam somente no Render; o frontend nunca recebe o `API_SECRET`.
+
+### 5. Migrações e admin de produção
+
+Confirme que a rama `production` está atualizada e crie o admin de produção com uma senha forte (mínimo de 8 caracteres). No PowerShell, sobrescreva as URLs do Neon apenas nesta sessão (variáveis de processo têm prioridade sobre `.env` / `.env.local`):
+
+```powershell
+cd server
+$env:DATABASE_URL = "<connection string pooled da rama production>"
+$env:DATABASE_URL_UNPOOLED = "<connection string direta da rama production>"
+npm run migrate
+npm run seed:admin    # informa e-mail e senha do admin de produção
+```
+
+Nunca commite essas URLs nem a senha.
 
 ### Checklist de verificação pós-deploy
 
-- `GET https://api.seudominio.com.br/api/health` retorna `status: "ok"`.
-- Um reporte criado pelo celular entra como pendente e não aparece nas rotas públicas.
-- Login do admin funciona via HTTPS entre o domínio do frontend e o da API.
-- Fotos enviadas não têm EXIF e a criação de reportes é limitada por IP.
+- [ ] `curl https://api.douradossemburacos.com.br/api/health` → `{"status":"ok","postgis":"..."}`.
+- [ ] `https://douradossemburacos.com.br` e `https://www.douradossemburacos.com.br` abrem com HTTPS e recarregar `/reportes/<id>` funciona.
+- [ ] Login em `/admin` funciona (cookie `HttpOnly`, `Secure`, `SameSite=Lax`) e persiste em `/admin/painel`.
+- [ ] Um reporte criado pelo celular entra como pendente, com foto sem EXIF, e não aparece nas rotas públicas até ser aprovado.
+- [ ] Rate limit por IP e Turnstile ativos na criação de reportes.
 
 ---
 
