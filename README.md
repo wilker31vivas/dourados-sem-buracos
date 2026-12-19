@@ -207,7 +207,7 @@ A API em produção recebe duas URLs copiadas do painel do Neon (rama `productio
 
 1. Registre `douradossemburacos.com.br` no [Registro.br](https://registro.br).
 2. Adicione o domínio ao Cloudflare (plano free) e troque os nameservers no Registro.br pelos dois que o Cloudflare informar.
-3. Os registros do frontend (`douradossemburacos.com.br` e `www`) são criados automaticamente ao adicionar os domínios personalizados no Worker do frontend.
+3. O domínio raiz (`douradossemburacos.com.br`) é adicionado como custom domain do Worker do frontend. O `www` usa um registro `CNAME` `www` → `douradossemburacos.com.br` com Proxy (nuvem laranja) e uma Redirect Rule que manda `www` para a raiz com `301`.
 4. Para a API, crie no Cloudflare DNS um registro `CNAME`:
    - Nome: `api`
    - Destino: o valor `...onrender.com` exibido em Render → Settings → Custom Domains
@@ -241,8 +241,9 @@ Para outros provedores (Railway, Fly, VPS), use as variáveis de [`server/.env.e
    - `VITE_API_URL=https://api.douradossemburacos.com.br`
    - `VITE_TURNSTILE_SITE_KEY`: site key do widget de produção do Turnstile
    - Opcionais públicos em [`client/.env.example`](client/.env.example) — os padrões atuais já correspondem ao projeto.
-5. Em **Settings → Domains & Routes → Add custom domain**, adicione `douradossemburacos.com.br` e `www.douradossemburacos.com.br`.
-6. Na Vercel ou em outro host estático, configure um rewrite de `/(.*)` para `/index.html`.
+5. Em **Settings → Domains & Routes → Add custom domain**, adicione `douradossemburacos.com.br`.
+6. Para `www`, crie no DNS da zona um registro `CNAME` `www` → `douradossemburacos.com.br` com Proxy ativado e uma **Redirect Rule** (template *Redirect from WWW to root*) com padrão wildcard `http*://www.douradossemburacos.com.br/*`, destino `https://douradossemburacos.com.br/${2}`, status `301` e *Preserve query string* ativado. Assim HTTP e HTTPS de `www` vão para a raiz mantendo caminho e query string.
+7. Na Vercel ou em outro host estático, configure um rewrite de `/(.*)` para `/index.html`.
 
 ### 4. Turnstile e Cloudinary de produção
 
@@ -265,11 +266,11 @@ Nunca commite essas URLs nem a senha.
 
 ### Checklist de verificação pós-deploy
 
-- [ ] `curl https://api.douradossemburacos.com.br/api/health` → `{"status":"ok","postgis":"..."}`.
-- [ ] `https://douradossemburacos.com.br` e `https://www.douradossemburacos.com.br` abrem com HTTPS e recarregar `/reportes/<id>` funciona.
+- [x] `curl https://api.douradossemburacos.com.br/api/health` → `{"status":"ok","postgis":"..."}`.
+- [x] `https://douradossemburacos.com.br` abre com HTTPS e recarregar `/reportes/<id>` funciona. `https://www.douradossemburacos.com.br` (e HTTP) responde `301` para a raiz mantendo caminho e query string.
 - [ ] Login em `/admin` funciona (cookie `HttpOnly`, `Secure`, `SameSite=Lax`) e persiste em `/admin/painel`.
 - [ ] Um reporte criado pelo celular entra como pendente, com foto sem EXIF, e não aparece nas rotas públicas até ser aprovado.
-- [ ] Rate limit por IP e Turnstile ativos na criação de reportes.
+- [x] Rate limit por IP e Turnstile ativos na criação de reportes.
 
 ---
 
